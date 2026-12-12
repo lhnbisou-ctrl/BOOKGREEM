@@ -209,7 +209,7 @@
       <label class="chk" id="chk1"><input type="checkbox" id="cbRev">
         <span><b>수정 피드백 완료</b><small>고칠 곳을 모두 남겼어요. 수정본을 받아 다시 확인할게요.</small><span class="when" id="whenRev"></span></span></label>
       <label class="chk final" id="chk2"><input type="checkbox" id="cbFinal">
-        <span><b>최종 확인 완료</b><small class="warn">체크하면 이 시안 그대로 인쇄를 시작해요. 인쇄가 시작되면 내용을 고칠 수 없고, 확인한 시안에 있던 오류는 책이 나온 뒤 다시 만들어 드릴 수 없어요.</small><span class="when" id="whenFinal"></span></span></label>
+        <span><b>최종 확인 완료</b><small class="warn">체크하시면 이 시안 그대로 인쇄를 진행합니다.<br>인쇄 후에는 수정이 불가하며,<br>확인하신 시안의 오류로 인한 재제작은 어렵습니다.</small><span class="when" id="whenFinal"></span></span></label>
       <div class="finalbar" id="finalbar">✅ 최종 확인이 끝났어요. 이 시안으로 인쇄를 진행합니다.</div>
     </div>
     <form class="form" id="fbform">
@@ -462,9 +462,9 @@ $("cbFinal").onchange = async (e) => {
   const open = FB.filter(f => f.proof === cur.id && !isStatus(f) && !f.done).length;
   if (!confirm(`'${cur.title}' 최종 확인\n\n` +
                (open ? `⚠ 아직 반영 표시가 안 된 피드백이 ${open}개 있어요.\n\n` : "") +
-               `• 체크하면 지금 보이는 시안 그대로 인쇄를 시작합니다.\n` +
-               `• 인쇄가 시작되면 글자·그림을 고칠 수 없습니다.\n` +
-               `• 확인한 시안에 있던 오류는 책이 나온 뒤 다시 만들어 드릴 수 없습니다.\n\n` +
+               `• 확인을 누르시면 이 시안 그대로 인쇄를 진행합니다.\n` +
+               `• 인쇄 후에는 수정이 불가합니다.\n` +
+               `• 확인하신 시안의 오류로 인한 재제작은 어렵습니다.\n\n` +
                `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
   localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;

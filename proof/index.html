@@ -20,6 +20,13 @@
          background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
   .btn.orange { background: var(--accent); color: #fff; }
   .btn:disabled { opacity: .5; cursor: default; }
+  /* ---------- 탭 ---------- */
+  .tabs { position: relative; z-index: 4; display: flex; justify-content: center; gap: 6px; margin: 14px auto 4px; }
+  .tabs a { padding: 9px 20px; border-radius: 999px; font-size: 14px; font-weight: 700; text-decoration: none;
+            color: #7a6450; background: rgba(255,250,240,.75); box-shadow: 0 2px 6px rgba(60,36,18,.12); }
+  .tabs a.on { background: #3b2a1c; color: #fff3e2; }
+  .tabs a:not(.on):hover { background: #fffaf0; color: #3b2a1c; }
+  header h1 img.title { display: block; height: 26px; margin-bottom: 6px; }
   /* 비밀번호 */
   .gate { max-width: 360px; margin: 12vh auto 0; background: var(--paper); border-radius: 18px; padding: 26px;
           box-shadow: 0 14px 40px rgba(60,36,18,.15); text-align: center; }
@@ -86,12 +93,13 @@
 <header>
   <img class="logo" src="../assets/logo.png" alt="BOOKGREEM">
   <span class="sep"></span>
-  <div><h1 id="roomname">시안 확인방</h1><p>그림책 시안을 넘겨 보고 수정할 곳을 남겨 주세요.</p></div>
+  <div><h1><img class="title" src="../assets/title.png" alt="북그림 책방"></h1><p id="roomname">그림책 시안을 넘겨 보고 수정할 곳을 남겨 주세요.</p></div>
 </header>
+<nav class="tabs"><a href="../">그림책 책장</a><a class="on" href="./">시안 확인</a></nav>
 
 <form class="gate" id="gate">
   <h2>🔒 비밀번호</h2>
-  <p>선생님께 받은 비밀번호를 넣어 주세요.</p>
+  <p>학교·센터에서 받은 시안 확인 비밀번호를 넣어 주세요.</p>
   <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
   <div class="msg" id="gmsg"></div>
   <button class="btn orange" id="enter" style="width:100%;margin-top:6px">들어가기</button>
@@ -129,7 +137,7 @@
 
 <script>
 const $ = (id) => document.getElementById(id);
-const SLUG = new URLSearchParams(location.search).get("r") || "";
+let SLUG = new URLSearchParams(location.search).get("r") || "";
 let KEY = null, ROOM = null, cur = null, urls = [], leaves = [], flipped = 0;
 
 /* ---------- 암호 ---------- */
@@ -149,23 +157,34 @@ $("gate").onsubmit = async (e) => {
   e.preventDefault();
   $("enter").disabled = true; $("gmsg").style.color = "#7a6450"; $("gmsg").textContent = "여는 중…";
   try {
-    if (!/^[a-z0-9-]{4,40}$/.test(SLUG)) throw new Error("noroom");
-    const b = await getBin(`${SLUG}/room.bin`);
-    const salt = b.slice(4, 20), iv = b.slice(20, 32);
-    KEY = await deriveKey($("pw").value, salt);
-    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, KEY, b.slice(32));
-    ROOM = JSON.parse(new TextDecoder().decode(plain));
+    /* 주소에 방이 있으면 그 방만, 없으면 모든 방에 비밀번호를 맞춰 봄 */
+    let slugs = /^[a-z0-9-]{4,40}$/.test(SLUG) ? [SLUG] : [];
+    if (!slugs.length) {
+      try { slugs = await (await fetch("rooms.json?" + Date.now())).json(); } catch (e) { slugs = []; }
+      if (!slugs.length) throw new Error("noroom");
+    }
+    let found = false;
+    for (const sl of slugs) {
+      try {
+        const b = await getBin(`${sl}/room.bin`);
+        KEY = await deriveKey($("pw").value, b.slice(4, 20));
+        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, KEY, b.slice(32));
+        ROOM = JSON.parse(new TextDecoder().decode(plain)); SLUG = sl; found = true; break;
+      } catch (e) { if (slugs.length === 1 && e.message === "nofile") throw e; }
+    }
+    if (!found) throw new Error("badpw");
+    history.replaceState(null, "", "?r=" + SLUG);
     sessionStorage.setItem("bb_pw_" + SLUG, $("pw").value);
     openRoom();
   } catch (err) {
     $("gmsg").style.color = "#c0392b";
-    $("gmsg").textContent = err.message === "noroom" || err.message === "nofile" ? "방 주소가 맞지 않아요. 받은 주소를 다시 확인해 주세요." : "비밀번호가 맞지 않아요.";
+    $("gmsg").textContent = err.message === "noroom" || err.message === "nofile" ? "아직 열린 시안 확인방이 없거나 주소가 맞지 않아요." : "비밀번호가 맞지 않아요.";
   } finally { $("enter").disabled = false; }
 };
 
 async function openRoom() {
   $("gate").style.display = "none"; $("room").style.display = "block";
-  $("roomname").textContent = ROOM.name + " 시안 확인방";
+  $("roomname").textContent = ROOM.name + " 시안 확인방 · 넘겨 보고 수정할 곳을 남겨 주세요.";
   document.title = ROOM.name + " · 북그림 시안 확인방";
   $("roomtitle").textContent = ROOM.proofs.length ? `시안 ${ROOM.proofs.length}권` : "아직 올라온 시안이 없어요.";
   const g = $("grid"); g.innerHTML = "";

@@ -49,7 +49,8 @@
   "added": "2026-12-12",
   "from_proof": "p20261212215216",
   "pwroom": "r86484a660b",
-  "edited": "2026-12-12T13:37:33.220Z"
+  "edited": "2026-12-12T13:37:33.220Z",
+  "spread": "books/b20261212223732/spread.bin"
  },
  {
   "id": "b20261212211752",
@@ -98,7 +99,8 @@
   "pdf": "books/b20261212211752/book.bin",
   "ratio": 0.7075,
   "back": true,
-  "added": "2026-12-12"
+  "added": "2026-12-12",
+  "spread": "books/b20261212211752/spread.bin"
  },
  {
   "id": "b20261212211020",
@@ -144,6 +146,7 @@
   "pdf": "books/b20261212211020/book.bin",
   "ratio": 1.0,
   "added": "2026-12-12",
-  "edited": "2026-12-12T12:43:43.298Z"
+  "edited": "2026-12-12T12:43:43.298Z",
+  "spread": "books/b20261212211020/spread.bin"
  }
 ]

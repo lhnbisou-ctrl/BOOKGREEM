@@ -180,6 +180,15 @@
   .tabs a.on { padding: 12px 26px 10px; color: #3b2a1c; background: var(--wood); box-shadow: 0 -3px 8px rgba(70,40,15,.12); }
   .tabs a:not(.on):hover { padding-bottom: 11px; }
   .tabs + .case { margin-top: 0; border-top-left-radius: 0; }
+  /* ---------- 내려받기 종류 ---------- */
+  .kind { display: flex; gap: 8px; margin: 0 0 12px; }
+  .kind label { flex: 1; cursor: pointer; }
+  .kind input { position: absolute; opacity: 0; pointer-events: none; }
+  .kind span { display: block; padding: 10px 8px; border: 2px solid #e6dccd; border-radius: 12px; text-align: center; background: #fff; }
+  .kind b { display: block; font-size: 14px; color: #3b2a1c; }
+  .kind small { display: block; font-size: 11.5px; color: #8a7360; margin-top: 2px; }
+  .kind input:checked + span { border-color: #e8743c; background: #fff4ec; }
+  .kind input:focus-visible + span { outline: 2px solid #e8743c; }
   /* ---------- 관리자 ---------- */
   .adminlink { display: inline-block; margin-top: 6px; font-size: 11px; color: inherit; opacity: .55; background: none; border: 0; cursor: pointer; font-family: inherit; }
   .adminlink:hover { opacity: 1; text-decoration: underline; }
@@ -376,6 +385,10 @@
   <form class="card" id="pwform">
     <h2>내려받기</h2>
     <p>비밀번호를 아는 분만 PDF를 받을 수 있어요.</p>
+    <div class="kind" id="kind">
+      <label><input type="radio" name="kind" value="page" checked><span><b>낱장</b><small>한 쪽씩</small></span></label>
+      <label><input type="radio" name="kind" value="spread"><span><b>펼침면</b><small>책처럼 두 쪽씩</small></span></label>
+    </div>
     <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
     <div class="msg" id="pwmsg"></div>
     <div class="row">
@@ -546,13 +559,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 /* ---------- 비밀번호로 내려받기 (브라우저 안에서 풀기) ---------- */
-$("dl").onclick = () => { $("pw").value = ""; $("pwmsg").textContent = ""; $("pwmodal").classList.add("open"); setTimeout(() => $("pw").focus(), 50); };
+$("dl").onclick = () => { $("kind").style.display = cur.spread ? "" : "none"; document.querySelector('input[name="kind"][value="page"]').checked = true; $("pw").value = ""; $("pwmsg").textContent = ""; $("pwmodal").classList.add("open"); setTimeout(() => $("pw").focus(), 50); };
 $("pwcancel").onclick = () => $("pwmodal").classList.remove("open");
 $("pwform").onsubmit = async (e) => {
   e.preventDefault();
   const ok = $("pwok"); ok.disabled = true; $("pwmsg").style.color = "#7a6450"; $("pwmsg").textContent = "확인하는 중…";
   try {
-    const buf = new Uint8Array(await (await fetch(cur.pdf)).arrayBuffer());
+    const spread = document.querySelector('input[name="kind"]:checked').value === "spread" && cur.spread;
+    const buf = new Uint8Array(await (await fetch((spread ? cur.spread : cur.pdf) + "?v=" + (cur.edited || cur.added || ""))).arrayBuffer());
     const magic = new TextDecoder().decode(buf.slice(0, 4));
     if (magic !== "BBK1") throw new Error("format");
     const salt = buf.slice(4, 20), iv = buf.slice(20, 32), data = buf.slice(32);
@@ -562,7 +576,7 @@ $("pwform").onsubmit = async (e) => {
     const pdf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
-    a.download = (cur.author ? `${cur.title}(${cur.author})` : cur.title) + ".pdf";
+    a.download = (cur.author ? `${cur.title}(${cur.author})` : cur.title) + (spread ? "_펼침면" : "") + ".pdf";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     $("pwmodal").classList.remove("open");

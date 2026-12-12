@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>북북이 그림책 책장</title>
+<style>
+  :root {
+    --wall: #f4ece0;
+    --wall-dot: #eadfcd;
+    --wood: #b98552;
+    --wood-dark: #8a5a30;
+    --wood-light: #d4a574;
+    --ink: #3b2a1c;
+    --accent: #e8743c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 1px 1px, var(--wall-dot) 1.2px, transparent 1.4px) 0 0 / 22px 22px,
+      linear-gradient(var(--wall), #efe4d3);
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 14px;
+    max-width: 1180px; margin: 0 auto; padding: 28px 24px 8px;
+  }
+  header img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0,0,0,.15)); }
+  header h1 { margin: 0; font-size: clamp(22px, 3.2vw, 32px); letter-spacing: -0.5px; }
+  header p { margin: 2px 0 0; font-size: 14px; color: #7a6450; }
+
+  /* ---------- 책장 ---------- */
+  .case {
+    max-width: 1180px; margin: 18px auto 60px; padding: 18px 22px 8px;
+    background: linear-gradient(90deg, var(--wood-dark), var(--wood) 6%, var(--wood) 94%, var(--wood-dark));
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(70, 40, 15, .28), inset 0 0 0 6px rgba(0,0,0,.05);
+  }
+  .shelf {
+    position: relative;
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center;
+    gap: 34px 36px;
+    padding: 30px 28px 0;
+    min-height: 230px;
+    background: linear-gradient(#6b4423, #7d5230 30%, #8a5d38);
+    border-radius: 4px 4px 0 0;
+    box-shadow: inset 0 14px 20px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.2);
+  }
+  .shelf + .plank + .shelf { margin-top: 14px; }
+  .plank {
+    height: 22px; margin: 0 -6px;
+    background: linear-gradient(var(--wood-light), var(--wood) 45%, var(--wood-dark));
+    border-radius: 3px;
+    box-shadow: 0 6px 10px rgba(0,0,0,.3);
+    position: relative; z-index: 2;
+  }
+  .book {
+    position: relative;
+    width: 150px;
+    border: 0; padding: 0; background: none; cursor: pointer;
+    transform-origin: 50% 100%;
+    transform: perspective(700px) rotateX(4deg);
+    transition: transform .25s ease;
+    margin-bottom: -2px;
+  }
+  .book:hover, .book:focus-visible { transform: perspective(700px) rotateX(0deg) translateY(-10px) scale(1.04); outline: none; }
+  .book img {
+    display: block; width: 100%; height: auto;
+    border-radius: 2px 6px 6px 2px;
+    box-shadow: -3px 0 0 rgba(0,0,0,.18) inset, 6px 10px 14px rgba(0,0,0,.45);
+    background: #fff;
+  }
+  .book::before {               /* 책등 그림자 */
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+    background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.15) 40%, transparent);
+    border-radius: 2px 0 0 2px; pointer-events: none;
+  }
+  .label {
+    display: block; margin: 10px auto 0; padding: 5px 8px 6px;
+    max-width: 150px;
+    background: #fffaf0; border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,.25);
+    font-size: 13px; line-height: 1.3; text-align: center; color: var(--ink);
+    position: relative; z-index: 3; transform: translateY(14px);
+  }
+  .label small { display: block; color: #8a7360; font-size: 11.5px; }
+  .empty { color: #f5e6d3; text-align: center; padding: 70px 0 60px; font-size: 16px; width: 100%; }
+
+  /* ---------- 책 보기 ---------- */
+  .viewer {
+    position: fixed; inset: 0; z-index: 50;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(40,28,18,.86), rgba(20,14,9,.95));
+  }
+  .viewer.open { display: flex; }
+  .vtop {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 18px; color: #f6eadb;
+  }
+  .vtitle { font-size: 17px; font-weight: 700; }
+  .vtitle small { font-weight: 400; opacity: .75; margin-left: 6px; }
+  .btn {
+    border: 0; border-radius: 999px; padding: 9px 16px;
+    font: inherit; font-size: 14px; cursor: pointer;
+    background: #fffaf0; color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0,0,0,.3);
+  }
+  .btn.orange { background: var(--accent); color: #fff; }
+  .btn:hover { filter: brightness(1.05); }
+  .stage { perspective: 2600px; }
+  .book3d {
+    position: relative;
+    transition: transform .6s ease;
+    transform-style: preserve-3d;
+  }
+  .leaf {
+    position: absolute; top: 0; left: 50%;
+    width: 50%; height: 100%;
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transition: transform .7s cubic-bezier(.3,.7,.3,1);
+    cursor: pointer;
+  }
+  .leaf.dragging { transition: none; }
+  .face {
+    position: absolute; inset: 0;
+    backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    background: #fff center / cover no-repeat;
+    overflow: hidden;
+  }
+  .face.back { transform: rotateY(180deg); }
+  .face.front { box-shadow: inset 12px 0 18px -10px rgba(0,0,0,.35); border-radius: 0 3px 3px 0; }
+  .face.back  { box-shadow: inset -12px 0 18px -10px rgba(0,0,0,.35); border-radius: 3px 0 0 3px; }
+  .face::after {                 /* 넘길 때 생기는 그림자 */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgba(0,0,0,var(--shade, 0)), transparent 70%);
+  }
+  .face.blank { background: #fbf7f0; }
+  .book3d::after {               /* 바닥 그림자 */
+    content: ""; position: absolute; left: 6%; right: 6%; bottom: -26px; height: 26px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.45), transparent 70%);
+    transform: translateZ(-1px);
+  }
+  .vbottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: center; gap: 14px;
+    padding: 16px; color: #e9d9c6; font-size: 14px;
+  }
+  .arrow {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+    background: rgba(255,250,240,.92); font-size: 20px; color: var(--ink);
+  }
+  .arrow:disabled { opacity: .3; cursor: default; }
+
+  /* ---------- 비밀번호 ---------- */
+  .modal {
+    position: fixed; inset: 0; z-index: 80; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,.45);
+  }
+  .modal.open { display: flex; }
+  .card {
+    width: min(360px, 90vw); background: #fffaf0; border-radius: 16px; padding: 22px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .card p { margin: 0 0 14px; font-size: 13.5px; color: #7a6450; }
+  .card input {
+    width: 100%; padding: 11px 12px; font: inherit; font-size: 15px;
+    border: 2px solid #e2d2bd; border-radius: 10px; background: #fff;
+  }
+  .card input:focus { outline: none; border-color: var(--accent); }
+  .card .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+  .msg { min-height: 18px; margin-top: 8px; font-size: 13px; color: #c0392b; }
+  footer { text-align: center; color: #9a8470; font-size: 12.5px; padding: 0 0 30px; }
+  @media (max-width: 600px) {
+    .book { width: 112px; } .label { max-width: 112px; font-size: 12px; }
+    .shelf { gap: 26px 20px; padding: 24px 12px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/bookbook.png" alt="">
+  <div>
+    <h1>북북이 그림책 책장</h1>
+    <p>아이들이 직접 쓰고 그린 그림책이에요. 책을 눌러 펼쳐 보세요.</p>
+  </div>
+</header>
+
+<main class="case" id="case"></main>
+<footer>북그림 · 그림책을 만든 모든 작가님들께 박수를 👏</footer>
+
+<section class="viewer" id="viewer" aria-modal="true" role="dialog">
+  <div class="vtop">
+    <div class="vtitle" id="vtitle"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn orange" id="dl">⬇ 내려받기</button>
+      <button class="btn" id="close">닫기 ✕</button>
+    </div>
+  </div>
+  <div class="stage"><div class="book3d" id="book3d"></div></div>
+  <div class="vbottom">
+    <button class="arrow" id="prev" aria-label="앞 장">‹</button>
+    <span id="pageinfo"></span>
+    <button class="arrow" id="next" aria-label="다음 장">›</button>
+  </div>
+</section>
+
+<section class="modal" id="pwmodal">
+  <form class="card" id="pwform">
+    <h2>내려받기</h2>
+    <p>비밀번호를 아는 분만 PDF를 받을 수 있어요.</p>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
+    <div class="msg" id="pwmsg"></div>
+    <div class="row">
+      <button type="button" class="btn" id="pwcancel">취소</button>
+      <button type="submit" class="btn orange" id="pwok">받기</button>
+    </div>
+  </form>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let books = [], cur = null, leaves = [], flipped = 0;
+
+async function load() {
+  try {
+    books = await (await fetch("books.json?" + Date.now())).json();
+  } catch (e) { books = []; }
+  drawShelves();
+  const id = new URLSearchParams(location.search).get("book");
+  if (id) { const b = books.find(x => x.id === id); if (b) openBook(b); }
+}
+
+function perShelf() {
+  const w = Math.min(window.innerWidth, 1180);
+  return w < 600 ? 2 : w < 900 ? 3 : 5;
+}
+
+function drawShelves() {
+  const el = $("case"); el.innerHTML = "";
+  const n = perShelf();
+  const rows = Math.max(1, Math.ceil(books.length / n));
+  for (let r = 0; r < rows; r++) {
+    const shelf = document.createElement("div"); shelf.className = "shelf";
+    const part = books.slice(r * n, r * n + n);
+    if (!books.length) shelf.innerHTML = '<div class="empty">아직 올라온 그림책이 없어요.</div>';
+    for (const b of part) {
+      const wrap = document.createElement("div");
+      const btn = document.createElement("button");
+      btn.className = "book"; btn.title = b.title;
+      btn.innerHTML = `<img src="${b.cover}" alt="${esc(b.title)} 표지" loading="lazy">`;
+      btn.onclick = () => openBook(b);
+      wrap.appendChild(btn);
+      wrap.insertAdjacentHTML("beforeend", `<span class="label">${esc(b.title)}${b.author ? `<small>${esc(b.author)}</small>` : ""}</span>`);
+      shelf.appendChild(wrap);
+    }
+    el.appendChild(shelf);
+    const plank = document.createElement("div"); plank.className = "plank"; el.appendChild(plank);
+  }
+}
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawShelves(); if (cur) sizeBook(); }, 150); });
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- 책 넘기기 ---------- */
+function openBook(b) {
+  cur = b; flipped = 0;
+  $("vtitle").innerHTML = `${esc(b.title)}${b.author ? `<small>${esc(b.author)}</small>` : ""}`;
+  $("dl").style.display = b.pdf ? "" : "none";
+  const book = $("book3d"); book.innerHTML = ""; leaves = [];
+  const pages = b.pages.slice();
+  if (pages.length % 2) pages.push(null);           // 짝수로 (마지막 뒷면은 빈 종이)
+  const nLeaves = pages.length / 2;
+  for (let i = 0; i < nLeaves; i++) {
+    const leaf = document.createElement("div"); leaf.className = "leaf";
+    leaf.innerHTML = face("front", pages[2 * i]) + face("back", pages[2 * i + 1]);
+    leaf.style.zIndex = nLeaves - i;
+    attachDrag(leaf, i);
+    book.appendChild(leaf); leaves.push(leaf);
+  }
+  pages.forEach(p => { if (p) { const im = new Image(); im.src = p; } });   // 미리 불러오기
+  $("viewer").classList.add("open");
+  document.body.style.overflow = "hidden";
+  sizeBook(); render();
+  history.replaceState(null, "", "?book=" + encodeURIComponent(b.id));
+}
+function face(side, src) {
+  return src ? `<div class="face ${side}" style="background-image:url('${src}')"></div>`
+             : `<div class="face ${side} blank"></div>`;
+}
+function sizeBook() {
+  const ratio = cur.ratio || 0.75;                   // 한 쪽의 가로/세로
+  const maxW = window.innerWidth * 0.92, maxH = window.innerHeight - 150;
+  let h = maxH, w = h * ratio * 2;
+  if (w > maxW) { w = maxW; h = w / (ratio * 2); }
+  const book = $("book3d"); book.style.width = w + "px"; book.style.height = h + "px";
+}
+function render() {
+  const n = leaves.length;
+  leaves.forEach((leaf, i) => {
+    const done = i < flipped;
+    leaf.style.transform = `rotateY(${done ? -180 : 0}deg)`;
+    leaf.style.zIndex = done ? i + 1 : n - i;
+    leaf.querySelectorAll(".face").forEach(f => f.style.setProperty("--shade", 0));
+  });
+  // 덮였을 때는 표지가 가운데, 다 읽으면 뒤표지가 가운데
+  const shift = flipped === 0 ? -25 : flipped === n ? 25 : 0;
+  $("book3d").style.transform = `translateX(${shift}%)`;
+  $("prev").disabled = flipped === 0;
+  $("next").disabled = flipped === n;
+  const total = cur.pages.length;
+  const a = flipped === 0 ? 1 : Math.min(total, flipped * 2), b2 = Math.min(total, flipped * 2 + 1);
+  $("pageinfo").textContent = flipped === 0 ? `표지 · ${total}쪽` : flipped === n ? "끝" : `${a}–${b2} / ${total}`;
+}
+function go(d) {
+  const n = leaves.length;
+  const t = Math.max(0, Math.min(n, flipped + d));
+  if (t === flipped) return;
+  const leaf = leaves[d > 0 ? flipped : flipped - 1];
+  leaf.style.zIndex = 999;
+  flipped = t;
+  setTimeout(render, 0);
+}
+function attachDrag(leaf, i) {
+  let sx = null, moved = false, w = 1;
+  leaf.addEventListener("pointerdown", (e) => {
+    if (!(i === flipped || i === flipped - 1)) return;
+    sx = e.clientX; moved = false; w = $("book3d").offsetWidth / 2;
+    leaf.setPointerCapture(e.pointerId);
+  });
+  leaf.addEventListener("pointermove", (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 6) moved = true;
+    if (!moved) return;
+    leaf.classList.add("dragging"); leaf.style.zIndex = 999;
+    const base = i < flipped ? -180 : 0;
+    const ang = Math.max(-180, Math.min(0, base + (dx / w) * 180));
+    leaf.style.transform = `rotateY(${ang}deg)`;
+    const shade = Math.sin(Math.abs(ang) * Math.PI / 180) * 0.45;
+    leaf.querySelectorAll(".face").forEach(f => f.style.setProperty("--shade", shade.toFixed(2)));
+  });
+  const end = (e) => {
+    if (sx === null) return;
+    const dx = e.clientX - sx; sx = null;
+    leaf.classList.remove("dragging");
+    if (!moved) { go(i < flipped ? -1 : 1); return; }       // 그냥 누르면 한 장
+    if (i >= flipped && dx < -w * 0.25) go(1);
+    else if (i < flipped && dx > w * 0.25) go(-1);
+    else render();
+  };
+  leaf.addEventListener("pointerup", end);
+  leaf.addEventListener("pointercancel", end);
+}
+$("next").onclick = () => go(1);
+$("prev").onclick = () => go(-1);
+$("close").onclick = closeBook;
+function closeBook() {
+  $("viewer").classList.remove("open"); document.body.style.overflow = ""; cur = null;
+  history.replaceState(null, "", location.pathname);
+}
+document.addEventListener("keydown", (e) => {
+  if (!cur || $("pwmodal").classList.contains("open")) return;
+  if (e.key === "ArrowRight") go(1);
+  if (e.key === "ArrowLeft") go(-1);
+  if (e.key === "Escape") closeBook();
+});
+
+/* ---------- 비밀번호로 내려받기 (브라우저 안에서 풀기) ---------- */
+$("dl").onclick = () => { $("pw").value = ""; $("pwmsg").textContent = ""; $("pwmodal").classList.add("open"); setTimeout(() => $("pw").focus(), 50); };
+$("pwcancel").onclick = () => $("pwmodal").classList.remove("open");
+$("pwform").onsubmit = async (e) => {
+  e.preventDefault();
+  const ok = $("pwok"); ok.disabled = true; $("pwmsg").style.color = "#7a6450"; $("pwmsg").textContent = "확인하는 중…";
+  try {
+    const buf = new Uint8Array(await (await fetch(cur.pdf)).arrayBuffer());
+    const magic = new TextDecoder().decode(buf.slice(0, 4));
+    if (magic !== "BBK1") throw new Error("format");
+    const salt = buf.slice(4, 20), iv = buf.slice(20, 32), data = buf.slice(32);
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("pw").value), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" },
+                                              base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pdf = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([pdf], { type: "application/pdf" }));
+    a.download = (cur.author ? `${cur.title}(${cur.author})` : cur.title) + ".pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    $("pwmodal").classList.remove("open");
+  } catch (err) {
+    $("pwmsg").style.color = "#c0392b";
+    $("pwmsg").textContent = err.message === "format" ? "파일을 읽을 수 없어요." : "비밀번호가 맞지 않아요.";
+  } finally { ok.disabled = false; }
+};
+load();
+</script>
+</body>
+</html>

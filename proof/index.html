@@ -410,7 +410,13 @@ const verOf = (pid) => (ROOM.proofs.find(x => x.id === pid) || {}).version || 1;
 const REV = (pid) => `[수정 완료 ${verOf(pid)}차]`, FIN = (pid) => `[최종 확인 ${verOf(pid)}차]`;
 const OKSHOW = (pid) => `[책장 전시 동의 ${verOf(pid)}차]`, NOSHOW = (pid) => `[책장 전시 안 함 ${verOf(pid)}차]`;
 const isStatus = (f) => String(f.page).startsWith("[");
-const statusOf = (pid) => ({ rev: FB.find(f => f.proof === pid && f.page === REV(pid)), fin: FB.find(f => f.proof === pid && f.page === FIN(pid)) });
+const CANCEL = (tag) => tag.replace("]", " 취소]");
+function lastState(pid, tag) {            /* 시트 순서대로: 체크 → 취소 → 다시 체크… 마지막 것이 지금 상태 */
+  let st = null;
+  for (const f of FB) if (f.proof === pid) { if (f.page === tag) st = f; else if (f.page === CANCEL(tag)) st = null; }
+  return st;
+}
+const statusOf = (pid) => ({ rev: lastState(pid, REV(pid)), fin: lastState(pid, FIN(pid)) });
 const whenText = (f) => `✔ ${f.name || "이름 없음"} · ${new Date(f.t).toLocaleDateString("ko-KR")}`;
 async function loadFeedback() {
   if (!ROOM.api) return;
@@ -442,14 +448,19 @@ function drawFeedback() {
 function drawStatus() {
   const st = statusOf(cur.id), fin = !!st.fin;
   $("cbRev").checked = !!st.rev || fin; $("cbFinal").checked = fin;
-  $("cbRev").disabled = !!st.rev || fin; $("cbFinal").disabled = fin;
-  $("chk1").classList.toggle("locked", $("cbRev").disabled); $("chk2").classList.toggle("locked", fin);
-  $("whenRev").textContent = st.rev ? whenText(st.rev) : ""; $("whenFinal").textContent = fin ? whenText(st.fin) : "";
+  $("cbRev").disabled = fin; $("cbFinal").disabled = false;          // 최종 확인 중에는 먼저 최종 확인을 취소
+  $("chk1").classList.toggle("locked", fin); $("chk2").classList.remove("locked");
+  $("chk1").title = fin ? "최종 확인을 먼저 취소해 주세요." : (st.rev ? "다시 누르면 취소돼요." : "");
+  $("chk2").title = fin ? "다시 누르면 최종 확인이 취소돼요." : "";
+  $("whenRev").textContent = st.rev ? whenText(st.rev) + (fin ? "" : " · 다시 누르면 취소") : "";
+  $("whenFinal").textContent = fin ? whenText(st.fin) + " · 다시 누르면 취소" : "";
   $("finalbar").style.display = fin ? "block" : "none";
   $("fbform").style.display = fin ? "none" : "";           // 최종 확인 뒤에는 피드백을 더 남길 수 없음
   /* 최종 확인 뒤: 책장 전시 동의 묻기 */
-  const yes = FB.find(f => f.proof === cur.id && f.page === OKSHOW(cur.id));
-  const no = FB.find(f => f.proof === cur.id && f.page === NOSHOW(cur.id));
+  const after = fin ? FB.slice(FB.indexOf(st.fin) + 1).filter(f => f.proof === cur.id) : [];
+  const lastAns = [...after].reverse().find(f => f.page === OKSHOW(cur.id) || f.page === NOSHOW(cur.id));
+  const yes = lastAns && lastAns.page === OKSHOW(cur.id) ? lastAns : null;
+  const no = lastAns && lastAns.page === NOSHOW(cur.id) ? lastAns : null;
   const box = $("consent");
   box.style.display = fin ? "block" : "none";
   const ans = yes || no;
@@ -482,28 +493,41 @@ function needName() {
   $("fbname").focus(); return false;
 }
 $("cbRev").onchange = async (e) => {
-  e.target.checked = false;
+  const on = !!statusOf(cur.id).rev;
+  e.target.checked = on;
   if (!needName()) return;
-  if (!confirm(`'${cur.title}' 시안의 수정 피드백을 모두 남기셨나요?\n\n완료로 알려 드리면 수정본을 만들어 다시 올려 드릴게요.`)) return;
+  if (on) {
+    if (!confirm(`'${cur.title}' 시안의 '수정 피드백 완료'를 취소할까요?\n\n피드백을 더 남기신 뒤 다시 체크해 주세요.`)) return;
+  } else if (!confirm(`'${cur.title}' 시안의 수정 피드백을 모두 남기셨나요?\n\n완료로 알려 주시면 수정본을 만들어 다시 올려 드릴게요.`)) return;
   localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;
-  try { await postStatus(REV(cur.id), "수정 피드백 완료 — 수정본 요청"); }
-  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); e.target.disabled = false; }
+  try { await postStatus(on ? CANCEL(REV(cur.id)) : REV(cur.id), on ? "수정 피드백 완료 취소" : "수정 피드백 완료 — 수정본 요청"); }
+  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  finally { drawStatus(); }
 };
 $("cbFinal").onchange = async (e) => {
-  e.target.checked = false;
+  const on = !!statusOf(cur.id).fin;
+  e.target.checked = on;
   if (!needName()) return;
-  const open = FB.filter(f => f.proof === cur.id && !isStatus(f) && !f.done).length;
-  if (!confirm(`'${cur.title}' 최종 확인\n\n` +
-               (open ? `⚠ 아직 반영 표시가 안 된 피드백이 ${open}개 있어요.\n\n` : "") +
-               `• 확인을 누르시면 이 시안 그대로 인쇄를 진행합니다.\n` +
-               `• 인쇄 후에는 수정이 불가합니다.\n` +
-               `• 확인하신 시안의 오류로 인한 재제작은 어렵습니다.\n\n` +
-               `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
+  if (on) {
+    if (!confirm(`'${cur.title}' 최종 확인을 취소할까요?\n\n` +
+                 `• 이미 인쇄가 시작되었을 수 있으니, 취소하신 뒤 북그림에 꼭 연락 부탁드립니다.\n` +
+                 `• 취소하시면 다시 피드백을 남기실 수 있어요.`)) return;
+  } else {
+    const open = FB.filter(f => f.proof === cur.id && !isStatus(f) && !f.done).length;
+    if (!confirm(`'${cur.title}' 최종 확인\n\n` +
+                 (open ? `⚠ 아직 반영 표시가 안 된 피드백이 ${open}개 있어요.\n\n` : "") +
+                 `• 확인을 누르시면 이 시안 그대로 인쇄를 진행합니다.\n` +
+                 `• 인쇄 후에는 수정이 불가합니다.\n` +
+                 `• 확인하신 시안의 오류로 인한 재제작은 어렵습니다.\n\n` +
+                 `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
+  }
   localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;
-  try { await postStatus(FIN(cur.id), "최종 확인 완료 — 인쇄 진행 동의 (이후 수정·재제작 불가 안내 확인)"); }
-  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); e.target.disabled = false; }
+  try { await postStatus(on ? CANCEL(FIN(cur.id)) : FIN(cur.id),
+                         on ? "최종 확인 취소 — 인쇄 보류 요청" : "최종 확인 완료 — 인쇄 진행 동의 (이후 수정·재제작 불가 안내 확인)"); }
+  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  finally { drawStatus(); }
 };
 $("fbname").value = localStorage.getItem("bb_name") || "";
 $("fbform").onsubmit = async (e) => {

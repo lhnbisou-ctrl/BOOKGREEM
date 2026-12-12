@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>북그림 시안 확인방</title>
+<style>
+  :root { --ink: #3b2a1c; --sub: #7a6450; --line: #e6dccd; --accent: #e8743c; --paper: #fffdf9; --bg: #f4f1ea; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; color: var(--ink);
+         background: var(--bg); min-height: 100vh; word-break: keep-all; overflow-wrap: break-word; }
+  header { display: flex; align-items: center; gap: 12px; max-width: 1200px; margin: 0 auto; padding: 20px 20px 10px; }
+  header img.logo { height: 28px; }
+  header .sep { width: 2px; align-self: stretch; background: #e2cfb8; border-radius: 2px; margin: 4px 2px; }
+  header h1 { margin: 0; font-size: 19px; }
+  header p { margin: 2px 0 0; font-size: 12px; color: var(--sub); }
+  .btn { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 14px; cursor: pointer;
+         background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .btn.orange { background: var(--accent); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  /* 비밀번호 */
+  .gate { max-width: 360px; margin: 12vh auto 0; background: var(--paper); border-radius: 18px; padding: 26px;
+          box-shadow: 0 14px 40px rgba(60,36,18,.15); text-align: center; }
+  .gate h2 { margin: 0 0 6px; font-size: 19px; }
+  .gate p { margin: 0 0 16px; font-size: 13.5px; color: var(--sub); }
+  input, textarea { width: 100%; padding: 11px 12px; font: inherit; font-size: 15px; border: 2px solid var(--line);
+                    border-radius: 10px; background: #fff; color: var(--ink); }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .msg { min-height: 20px; margin-top: 8px; font-size: 13px; color: #c0392b; }
+  /* 시안 목록 */
+  .room { max-width: 1200px; margin: 0 auto; padding: 6px 20px 40px; display: none; }
+  .room h2 { font-size: 17px; margin: 10px 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px; }
+  .card { background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: inherit; color: var(--ink); }
+  .card .cv { aspect-ratio: 0.72; background: #fff center / contain no-repeat; border-radius: 4px 8px 8px 4px;
+              box-shadow: 0 8px 16px rgba(60,36,18,.18); transition: transform .2s; }
+  .card:hover .cv { transform: translateY(-6px); }
+  .card b { display: block; margin-top: 10px; font-size: 14px; text-wrap: balance; }
+  .card small { color: var(--sub); font-size: 12px; }
+  .card .cnt { display: inline-block; margin-top: 4px; font-size: 11.5px; color: var(--accent); }
+  /* 보기 + 피드백 */
+  .view { position: fixed; inset: 0; z-index: 50; display: none; background: #2a211a; color: #f3e8da; }
+  .view.open { display: grid; grid-template-columns: 1fr 340px; }
+  .stagewrap { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; }
+  .vtop { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+  .vtop b { font-size: 16px; }
+  .stage { perspective: 2600px; }
+  .book3d { position: relative; transition: transform .6s ease; transform-style: preserve-3d; }
+  .leaf { position: absolute; top: 0; left: 50%; width: 50%; height: 100%; transform-origin: 0 50%;
+          transform-style: preserve-3d; transition: transform .7s cubic-bezier(.3,.7,.3,1); cursor: pointer; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+          background: #fff center / cover no-repeat; }
+  .face.back { transform: rotateY(180deg); }
+  .face.front { box-shadow: inset 12px 0 18px -10px rgba(0,0,0,.35); }
+  .face.back { box-shadow: inset -12px 0 18px -10px rgba(0,0,0,.35); }
+  .face.blank { background: #fbf7f0; }
+  .face .no { position: absolute; bottom: 6px; font-size: 11px; color: #9a8470; background: rgba(255,255,255,.8); padding: 1px 6px; border-radius: 6px; }
+  .face.front .no { right: 6px; } .face.back .no { left: 6px; }
+  .vbottom { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 14px; font-size: 14px; }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,250,240,.92); font-size: 20px; color: var(--ink); }
+  .arrow:disabled { opacity: .3; }
+  .panel { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; min-height: 0; }
+  .panel .head { padding: 16px 16px 8px; border-bottom: 1px solid var(--line); }
+  .panel .head b { font-size: 15px; }
+  .panel .head p { margin: 4px 0 0; font-size: 12px; color: var(--sub); }
+  .list { flex: 1; overflow: auto; padding: 10px 16px; }
+  .fb { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin-bottom: 9px; font-size: 13.5px; background: #fff; }
+  .fb .meta { font-size: 11.5px; color: var(--sub); margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
+  .fb .pg { color: var(--accent); font-weight: 700; cursor: pointer; }
+  .fb.done { opacity: .6; } .fb .ok { color: #3a8a5a; font-weight: 700; }
+  .empty { color: var(--sub); font-size: 13px; text-align: center; padding: 20px 0; }
+  .form { border-top: 1px solid var(--line); padding: 12px 16px 16px; display: grid; gap: 8px; }
+  .form .row { display: flex; gap: 8px; }
+  .form select { padding: 9px 8px; font: inherit; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  .form textarea { min-height: 76px; resize: vertical; font-size: 14px; }
+  .note { font-size: 12px; color: var(--sub); }
+  @media (max-width: 860px) {
+    .view.open { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
+    .panel { min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img class="logo" src="../assets/logo.png" alt="BOOKGREEM">
+  <span class="sep"></span>
+  <div><h1 id="roomname">시안 확인방</h1><p>그림책 시안을 넘겨 보고 수정할 곳을 남겨 주세요.</p></div>
+</header>
+
+<form class="gate" id="gate">
+  <h2>🔒 비밀번호</h2>
+  <p>선생님께 받은 비밀번호를 넣어 주세요.</p>
+  <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
+  <div class="msg" id="gmsg"></div>
+  <button class="btn orange" id="enter" style="width:100%;margin-top:6px">들어가기</button>
+</form>
+
+<main class="room" id="room">
+  <h2 id="roomtitle"></h2>
+  <div class="grid" id="grid"></div>
+</main>
+
+<section class="view" id="view">
+  <div class="stagewrap">
+    <div class="vtop"><b id="vtitle"></b><button class="btn" id="close">목록으로</button></div>
+    <div class="stage"><div class="book3d" id="book3d"></div></div>
+    <div class="vbottom">
+      <button class="arrow" id="prev">‹</button><span id="pageinfo"></span><button class="arrow" id="next">›</button>
+    </div>
+  </div>
+  <aside class="panel">
+    <div class="head"><b>수정 피드백</b><p>고칠 곳을 적어 주시면 반영해 드릴게요.</p></div>
+    <div class="list" id="fblist"></div>
+    <form class="form" id="fbform">
+      <div class="row">
+        <select id="fbpage"></select>
+        <input id="fbname" placeholder="이름 (예: 담임 김○○)" maxlength="30">
+      </div>
+      <textarea id="fbtext" placeholder="예) 3쪽 '했어요' → '했답니다'로 바꿔 주세요. 그림 속 강아지 색을 갈색으로." maxlength="1000"></textarea>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <span class="note" id="fbmsg"></span>
+        <button class="btn orange" id="fbsend">남기기</button>
+      </div>
+    </form>
+  </aside>
+</section>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SLUG = new URLSearchParams(location.search).get("r") || "";
+let KEY = null, ROOM = null, cur = null, urls = [], leaves = [], flipped = 0;
+
+/* ---------- 암호 ---------- */
+async function deriveKey(pw, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" },
+                                 base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+}
+async function getBin(path) { const r = await fetch(path + "?v=" + Date.now()); if (!r.ok) throw new Error("nofile"); return new Uint8Array(await r.arrayBuffer()); }
+async function decryptPage(path) {
+  const b = await getBin(path);
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(4, 16) }, KEY, b.slice(16));
+  return URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
+}
+
+$("gate").onsubmit = async (e) => {
+  e.preventDefault();
+  $("enter").disabled = true; $("gmsg").style.color = "#7a6450"; $("gmsg").textContent = "여는 중…";
+  try {
+    if (!/^[a-z0-9-]{4,40}$/.test(SLUG)) throw new Error("noroom");
+    const b = await getBin(`${SLUG}/room.bin`);
+    const salt = b.slice(4, 20), iv = b.slice(20, 32);
+    KEY = await deriveKey($("pw").value, salt);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, KEY, b.slice(32));
+    ROOM = JSON.parse(new TextDecoder().decode(plain));
+    sessionStorage.setItem("bb_pw_" + SLUG, $("pw").value);
+    openRoom();
+  } catch (err) {
+    $("gmsg").style.color = "#c0392b";
+    $("gmsg").textContent = err.message === "noroom" || err.message === "nofile" ? "방 주소가 맞지 않아요. 받은 주소를 다시 확인해 주세요." : "비밀번호가 맞지 않아요.";
+  } finally { $("enter").disabled = false; }
+};
+
+async function openRoom() {
+  $("gate").style.display = "none"; $("room").style.display = "block";
+  $("roomname").textContent = ROOM.name + " 시안 확인방";
+  document.title = ROOM.name + " · 북그림 시안 확인방";
+  $("roomtitle").textContent = ROOM.proofs.length ? `시안 ${ROOM.proofs.length}권` : "아직 올라온 시안이 없어요.";
+  const g = $("grid"); g.innerHTML = "";
+  for (const p of ROOM.proofs) {
+    const btn = document.createElement("button"); btn.className = "card";
+    btn.innerHTML = `<div class="cv"></div><b>${esc(p.title)}</b>${p.author ? `<small>${esc(p.author)}</small>` : ""}<span class="cnt" data-id="${p.id}"></span>`;
+    btn.onclick = () => openProof(p);
+    g.appendChild(btn);
+    decryptPage(`${SLUG}/${p.cover}`).then(u => btn.querySelector(".cv").style.backgroundImage = `url(${u})`).catch(() => {});
+  }
+  loadFeedback();
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- 넘겨 보기 ---------- */
+async function openProof(p) {
+  cur = p; flipped = 0;
+  $("vtitle").textContent = p.title + (p.author ? ` · ${p.author}` : "");
+  $("view").classList.add("open"); document.body.style.overflow = "hidden";
+  $("book3d").innerHTML = '<div style="color:#f3e8da;padding:40px">시안 여는 중…</div>';
+  urls.forEach(URL.revokeObjectURL);
+  urls = await Promise.all(p.pages.map(x => decryptPage(`${SLUG}/${x}`).catch(() => null)));
+  const pages = urls.map((u, i) => ({ u, no: i === 0 ? "앞표지" : (p.back && i === urls.length - 1 ? "뒤표지" : `${i}쪽`) }));
+  if (pages.length % 2) { if (p.back) pages.splice(pages.length - 1, 0, null); else pages.push(null); }
+  const book = $("book3d"); book.innerHTML = ""; leaves = [];
+  const n = pages.length / 2;
+  for (let i = 0; i < n; i++) {
+    const leaf = document.createElement("div"); leaf.className = "leaf";
+    leaf.innerHTML = face("front", pages[2 * i]) + face("back", pages[2 * i + 1]);
+    leaf.onclick = () => go(i < flipped ? -1 : 1);
+    book.appendChild(leaf); leaves.push(leaf);
+  }
+  // 쪽 고르기 목록
+  const sel = $("fbpage"); sel.innerHTML = '<option value="전체">전체</option>' +
+    pages.filter(Boolean).map(x => `<option>${x.no}</option>`).join("");
+  sizeBook(); render(); drawFeedback();
+}
+function face(side, pg) {
+  return pg && pg.u ? `<div class="face ${side}" style="background-image:url('${pg.u}')"><span class="no">${pg.no}</span></div>`
+                    : `<div class="face ${side} blank"></div>`;
+}
+function sizeBook() {
+  const wrap = document.querySelector(".stagewrap");
+  const ratio = cur.ratio || 0.72;
+  const maxW = wrap.clientWidth * 0.92, maxH = wrap.clientHeight - 130;
+  let h = maxH, w = h * ratio * 2;
+  if (w > maxW) { w = maxW; h = w / (ratio * 2); }
+  $("book3d").style.width = w + "px"; $("book3d").style.height = h + "px";
+}
+function render() {
+  const n = leaves.length;
+  leaves.forEach((leaf, i) => {
+    const done = i < flipped;
+    leaf.style.transform = `rotateY(${done ? -180 : 0}deg)`;
+    leaf.style.zIndex = done ? i + 1 : n - i;
+  });
+  $("book3d").style.transform = `translateX(${flipped === 0 ? -25 : flipped === n ? 25 : 0}%)`;
+  $("prev").disabled = flipped === 0; $("next").disabled = flipped === n;
+  const visible = [...document.querySelectorAll(".leaf")].flatMap((l, i) =>
+    i === flipped - 1 ? [l.querySelector(".back .no")] : i === flipped ? [l.querySelector(".front .no")] : []).filter(Boolean).map(x => x.textContent);
+  $("pageinfo").textContent = visible.join(" · ") || "";
+  if (visible.length) $("fbpage").value = visible[visible.length - 1];
+}
+function go(d) {
+  const t = Math.max(0, Math.min(leaves.length, flipped + d));
+  if (t === flipped) return;
+  leaves[d > 0 ? flipped : flipped - 1].style.zIndex = 999;
+  flipped = t; setTimeout(render, 0);
+}
+function goPage(no) {
+  const idx = [...document.querySelectorAll(".leaf")].findIndex(l => [...l.querySelectorAll(".no")].some(x => x.textContent === no));
+  if (idx < 0) return;
+  const isBack = [...document.querySelectorAll(".leaf")][idx].querySelector(".back .no")?.textContent === no;
+  flipped = isBack ? idx + 1 : idx; render();
+}
+$("next").onclick = () => go(1); $("prev").onclick = () => go(-1);
+$("close").onclick = () => { $("view").classList.remove("open"); document.body.style.overflow = ""; cur = null; };
+document.addEventListener("keydown", (e) => {
+  if (!cur || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1);
+});
+window.addEventListener("resize", () => { if (cur) sizeBook(); });
+
+/* ---------- 피드백 (구글 시트) ---------- */
+let FB = [];
+async function loadFeedback() {
+  if (!ROOM.api) return;
+  try {
+    const r = await fetch(`${ROOM.api}?room=${encodeURIComponent(SLUG)}&key=${encodeURIComponent(ROOM.key)}`);
+    FB = await r.json();
+  } catch (e) { FB = []; }
+  document.querySelectorAll(".cnt").forEach(el => {
+    const p = ROOM.proofs.find(x => x.id === el.dataset.id);
+    const n = FB.filter(f => f.proof === p.id).length;
+    el.textContent = n ? `💬 피드백 ${n}개` : "";
+  });
+  if (cur) drawFeedback();
+}
+function drawFeedback() {
+  const list = $("fblist");
+  if (!ROOM.api) { list.innerHTML = '<div class="empty">피드백 받기가 아직 준비되지 않았어요.</div>'; $("fbsend").disabled = true; return; }
+  const mine = FB.filter(f => f.proof === cur.id);
+  list.innerHTML = mine.length ? mine.map(f => `<div class="fb ${f.done ? "done" : ""}">
+      <div class="meta"><span><span class="pg" data-pg="${esc(f.page)}">${esc(f.page)}</span> · ${esc(f.name || "이름 없음")}</span>
+      <span>${f.done ? '<span class="ok">✔ 반영</span>' : new Date(f.t).toLocaleDateString("ko-KR")}</span></div>${esc(f.text).replace(/\n/g, "<br>")}</div>`).join("")
+    : '<div class="empty">아직 남긴 피드백이 없어요.</div>';
+  list.querySelectorAll(".pg").forEach(el => el.onclick = () => goPage(el.dataset.pg));
+}
+$("fbname").value = localStorage.getItem("bb_name") || "";
+$("fbform").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("fbtext").value.trim();
+  if (!text) { $("fbmsg").textContent = "내용을 적어 주세요."; return; }
+  $("fbsend").disabled = true; $("fbmsg").textContent = "보내는 중…";
+  localStorage.setItem("bb_name", $("fbname").value.trim());
+  try {
+    await fetch(ROOM.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ room: SLUG, key: ROOM.key, roomName: ROOM.name, proof: cur.id, proofTitle: cur.title,
+                             page: $("fbpage").value, name: $("fbname").value.trim(), text }) });
+    $("fbtext").value = ""; $("fbmsg").textContent = "남겼어요. 고마워요!";
+    await loadFeedback();
+  } catch (err) { $("fbmsg").textContent = "보내지 못했어요. 잠시 뒤 다시 해 주세요."; }
+  finally { $("fbsend").disabled = false; }
+};
+
+/* 같은 창에서 다시 들어오면 비밀번호 기억 */
+const saved = sessionStorage.getItem("bb_pw_" + SLUG);
+if (saved) { $("pw").value = saved; $("gate").requestSubmit(); }
+</script>
+</body>
+</html>

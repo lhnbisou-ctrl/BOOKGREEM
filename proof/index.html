@@ -209,7 +209,7 @@
       <label class="chk" id="chk1"><input type="checkbox" id="cbRev">
         <span><b>수정 피드백 완료</b><small>고칠 곳을 모두 남겼어요. 수정본을 받아 다시 확인할게요.</small><span class="when" id="whenRev"></span></span></label>
       <label class="chk final" id="chk2"><input type="checkbox" id="cbFinal">
-        <span><b>최종 확인 완료</b><small class="warn">체크하면 이 시안 그대로 인쇄를 시작해요. 이후에는 내용을 고칠 수 없고, 최종 확인 뒤 발견된 오류는 다시 만들어 드릴 수 없어요.</small><span class="when" id="whenFinal"></span></span></label>
+        <span><b>최종 확인 완료</b><small class="warn">체크하면 이 시안 그대로 인쇄를 시작해요. 이후에는 내용을 고칠 수 없고, 최종 확인하고 제작한 책에서 발견된 오류는 다시 만들어 드릴 수 없어요.</small><span class="when" id="whenFinal"></span></span></label>
       <div class="finalbar" id="finalbar">✅ 최종 확인이 끝났어요. 이 시안으로 인쇄를 진행합니다.</div>
     </div>
     <form class="form" id="fbform">
@@ -464,7 +464,7 @@ $("cbFinal").onchange = async (e) => {
                (open ? `⚠ 아직 반영 표시가 안 된 피드백이 ${open}개 있어요.\n\n` : "") +
                `• 체크하면 지금 보이는 시안 그대로 인쇄를 시작합니다.\n` +
                `• 이후에는 글자·그림을 고칠 수 없습니다.\n` +
-               `• 최종 확인 뒤 발견된 오류는 다시 만들어 드릴 수 없습니다.\n\n` +
+               `• 최종 확인하고 제작한 책에서 발견된 오류는 다시 만들어 드릴 수 없습니다.\n\n` +
                `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
   localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>북북이 그림책 책장</title>
+<title>북그림 책방</title>
 <style>
   :root {
     --wall: #f4ece0;
@@ -19,25 +19,29 @@
   body {
     font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
     color: var(--ink);
-    background:
-      radial-gradient(circle at 1px 1px, var(--wall-dot) 1.2px, transparent 1.4px) 0 0 / 22px 22px,
-      linear-gradient(var(--wall), #efe4d3);
+    background: var(--bg, #e9dcc8);
     min-height: 100vh;
+    position: relative;
+    word-break: keep-all;        /* 한글도 띄어쓰기에서만 줄바꿈 */
+    overflow-wrap: break-word;
   }
   header {
     display: flex; align-items: center; gap: 14px;
     max-width: 1180px; margin: 0 auto; padding: 28px 24px 8px;
   }
-  header img { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 3px 3px rgba(0,0,0,.15)); }
+  header img { height: 32px; width: auto; }
+  header h1 img.title { display: block; height: clamp(24px, 3.4vw, 34px); margin-bottom: 10px; }
+  header .sep { width: 2px; align-self: stretch; margin: 6px 4px; background: #e2cfb8; border-radius: 2px; }
   header h1 { margin: 0; font-size: clamp(22px, 3.2vw, 32px); letter-spacing: -0.5px; }
-  header p { margin: 2px 0 0; font-size: 14px; color: #7a6450; }
+  header p { margin: 0; font-size: 12px; line-height: 1.55; color: #7a6450; }
 
   /* ---------- 책장 ---------- */
   .case {
     max-width: 1180px; margin: 18px auto 60px; padding: 18px 22px 8px;
     background: linear-gradient(90deg, var(--wood-dark), var(--wood) 6%, var(--wood) 94%, var(--wood-dark));
-    border-radius: 10px;
+    border-radius: var(--case-r, 10px);
     box-shadow: 0 18px 40px rgba(70, 40, 15, .28), inset 0 0 0 6px rgba(0,0,0,.05);
+    position: relative;
   }
   .shelf {
     position: relative;
@@ -45,7 +49,7 @@
     gap: 34px 36px;
     padding: 30px 28px 0;
     min-height: 230px;
-    background: linear-gradient(#6b4423, #7d5230 30%, #8a5d38);
+    background: linear-gradient(var(--in1, #6b4423), var(--in2, #7d5230) 30%, var(--in3, #8a5d38));
     border-radius: 4px 4px 0 0;
     box-shadow: inset 0 14px 20px rgba(0,0,0,.35), inset 0 -2px 0 rgba(0,0,0,.2);
   }
@@ -84,6 +88,7 @@
     background: #fffaf0; border-radius: 4px;
     box-shadow: 0 2px 4px rgba(0,0,0,.25);
     font-size: 13px; line-height: 1.3; text-align: center; color: var(--ink);
+    text-wrap: balance;          /* 두 줄이면 길이를 비슷하게 */
     position: relative; z-index: 3; transform: translateY(14px);
   }
   .label small { display: block; color: #8a7360; font-size: 11.5px; }
@@ -180,19 +185,125 @@
     .book { width: 112px; } .label { max-width: 112px; font-size: 12px; }
     .shelf { gap: 26px 20px; padding: 24px 12px 0; }
   }
+  /* ---------- 서점 배경 ---------- */
+  .store { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .backwall {                    /* 뒤쪽 벽면 책장 (흐릿하게) */
+    position: absolute; inset: -12px; bottom: 90px;
+    background-color: var(--bw, #5a3b22);
+    background-repeat: repeat;
+    filter: blur(var(--bw-blur, 2.2px)) saturate(.75);
+    opacity: var(--bw-op, .55);
+  }
+  .store::before {               /* 따뜻한 조명 + 가운데 밝게 */
+    content: ""; position: absolute; inset: 0; z-index: 1;
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 30%, var(--glow1, rgba(255,236,200,.78)), var(--glow2, rgba(255,236,200,.35)) 55%, transparent 80%),
+      linear-gradient(var(--tint1, rgba(248,238,222,.55)), var(--tint2, rgba(240,226,204,.35)) 60%, var(--tint3, rgba(60,36,18,.25)));
+  }
+  .floor {                       /* 나무 바닥 */
+    position: absolute; left: 0; right: 0; bottom: 0; height: 110px; z-index: 2;
+    background:
+      linear-gradient(rgba(0,0,0,.28), transparent 18px),
+      repeating-linear-gradient(90deg, transparent 0 158px, rgba(60,30,10,.35) 158px 160px),
+      var(--floor, linear-gradient(#a7774c, #8c5f38));
+  }
+  .lamp {                        /* 천장 조명 */
+    position: absolute; top: 0; z-index: 3; width: 2px; height: 46px; background: #3b2a1c;
+  }
+  .lamp::after {
+    content: ""; position: absolute; left: 50%; top: 44px; transform: translateX(-50%);
+    width: 54px; height: 26px; border-radius: var(--shade-r, 54px 54px 6px 6px);
+    background: var(--shade, linear-gradient(#3b2a1c, #5a4230));
+    box-shadow: 0 22px 60px 26px rgba(255, 214, 140, .45);
+  }
+  .lamp::before {
+    content: ""; position: absolute; left: 50%; top: 68px; transform: translateX(-50%);
+    width: 14px; height: 8px; border-radius: 0 0 8px 8px; background: #ffe7b0;
+    box-shadow: 0 0 18px 6px rgba(255, 220, 150, .9);
+  }
+  header { position: relative; background: rgba(255, 250, 240, .82); border-radius: 0 0 16px 16px;
+           box-shadow: 0 6px 18px rgba(60, 36, 18, .12); padding-bottom: 18px !important; }
+  footer { position: relative; z-index: 1; width: fit-content; margin: 0 auto 40px; padding: 10px 18px !important;
+           background: rgba(255, 250, 240, .88); border-radius: 12px; color: #7a6450 !important; line-height: 1.6;
+           box-shadow: 0 4px 12px rgba(60, 36, 18, .18); }
+  @media (max-width: 600px) { .lamp { display: none; } }
+
+  /* ---------- 북카페 시안 ---------- */
+  .deco { display: none; position: absolute; z-index: 4; }
+  /* A. 원목 & 커피 */
+  body[data-theme="cafe"] { --bg: #e3cdb0; --bw: #4a2f1a; --bw-op: .6;
+    --wood: #9a6338; --wood-dark: #6e4223; --wood-light: #c08a5a; --in1: #4e301a; --in2: #5f3b20; --in3: #6d4527;
+    --glow1: rgba(255,210,150,.7); --glow2: rgba(255,200,140,.3); --tint1: rgba(240,220,195,.5); --tint2: rgba(225,200,170,.3); --tint3: rgba(50,28,12,.35);
+    --floor: linear-gradient(#8a5a33, #6b4224); }
+  body[data-theme="cafe"] .d-board, body[data-theme="cafe"] .d-cup { display: block; }
+  /* B. 화이트 우드 & 초록 식물 */
+  body[data-theme="white"] { --bg: #f4f1ea; --bw: #e6ded0; --bw-op: .5; --bw-blur: 2.6px;
+    --wood: #e2c9a2; --wood-dark: #c4a67c; --wood-light: #f1e2c6; --in1: #efe6d6; --in2: #f5eee2; --in3: #f8f3ea;
+    --glow1: rgba(255,255,250,.85); --glow2: rgba(255,255,245,.4); --tint1: rgba(250,248,242,.6); --tint2: rgba(245,241,232,.4); --tint3: rgba(120,100,70,.12);
+    --floor: linear-gradient(#e0c9a6, #cdb08a); --shade: linear-gradient(#ffffff, #ece6dc); --shade-r: 50%; }
+  body[data-theme="white"] .shelf { box-shadow: inset 0 10px 16px rgba(120,90,50,.18), inset 0 -2px 0 rgba(0,0,0,.08); }
+  body[data-theme="white"] .d-plant { display: block; }
+  /* C. 그린 빈티지 (저녁 북카페) */
+  body[data-theme="night"] { --bg: #22362c; --bw: #15201a; --bw-op: .7;
+    --wood: #6a4428; --wood-dark: #462a16; --wood-light: #8d6038; --in1: #24170c; --in2: #2f1f12; --in3: #3a2717;
+    --glow1: rgba(255,196,110,.55); --glow2: rgba(255,180,90,.18); --tint1: rgba(30,50,40,.55); --tint2: rgba(25,42,34,.45); --tint3: rgba(10,15,12,.5);
+    --floor: linear-gradient(#4a2f1c, #2f1d10); --shade: linear-gradient(#c9a35a, #8c6a2e); }
+  body[data-theme="night"] .lamp::after { box-shadow: 0 30px 90px 40px rgba(255, 190, 100, .45); }
+  body[data-theme="night"] .d-board, body[data-theme="night"] .d-plant.r { display: block; }
+  /* D. 파스텔 어린이 북카페 */
+  body[data-theme="pastel"] { --bg: #fdf0e4; --bw: #f6e2d0; --bw-op: .55; --case-r: 26px;
+    --wood: #9dd2c4; --wood-dark: #74b9a8; --wood-light: #c6e9df; --in1: #fff4e8; --in2: #fff8ef; --in3: #fffaf4;
+    --glow1: rgba(255,250,240,.8); --glow2: rgba(255,245,235,.4); --tint1: rgba(255,246,236,.55); --tint2: rgba(253,240,228,.35); --tint3: rgba(240,160,130,.12);
+    --floor: repeating-linear-gradient(90deg, #f7c9b0 0 60px, #fbdcc9 60px 120px);
+    --shade: linear-gradient(#ffb59a, #ff9a7a); --shade-r: 30px 30px 8px 8px; }
+  body[data-theme="pastel"] .shelf { border-radius: 18px 18px 0 0; box-shadow: inset 0 10px 16px rgba(200,140,110,.18); }
+  body[data-theme="pastel"] .plank { border-radius: 12px; }
+  body[data-theme="pastel"] .d-plant, body[data-theme="pastel"] .d-flags { display: block; }
+  .d-board { left: 3%; bottom: 40px; width: 150px; }
+  .d-cup { right: 26px; top: -58px; width: 64px; z-index: 5; }
+  .d-plant { bottom: 46px; width: 120px; }
+  .d-plant.l { left: 1%; } .d-plant.r { right: 1%; }
+  .d-window { right: 6%; top: 110px; width: 210px; opacity: .9; }
+  .d-flags { left: 0; right: 0; top: 0; width: 100%; height: 70px; }
+  @media (max-width: 900px) { .d-board, .d-window, .d-plant { display: none !important; } }
 </style>
 </head>
-<body>
+<body data-theme="white">
+<div class="store" aria-hidden="true">
+  <div class="backwall" id="backwall"></div>
+  <div class="floor"></div>
+  <svg class="deco d-board" viewBox="0 0 150 190"><path d="M20 185 L45 20 M130 185 L105 20" stroke="#6e4223" stroke-width="7" stroke-linecap="round"/>
+    <rect x="22" y="12" width="106" height="120" rx="8" fill="#6e4223"/><rect x="29" y="19" width="92" height="106" rx="5" fill="#2f3b33"/>
+    <text x="75" y="48" fill="#f6efe2" font-size="13" text-anchor="middle" font-weight="700">오늘의 그림책</text>
+    <path d="M42 58 H108" stroke="#f6efe2" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <text x="75" y="80" fill="#ffd9a0" font-size="11.5" text-anchor="middle">따뜻한 코코아와</text>
+    <text x="75" y="98" fill="#ffd9a0" font-size="11.5" text-anchor="middle">한 장씩 천천히</text>
+    <text x="75" y="117" fill="#f6efe2" font-size="13" text-anchor="middle">☕ 📖</text></svg>
+  <svg class="deco d-plant l" viewBox="0 0 120 170"><g fill="#5f9a5a"><ellipse cx="40" cy="60" rx="14" ry="34" transform="rotate(-30 40 60)"/><ellipse cx="62" cy="44" rx="13" ry="38"/><ellipse cx="84" cy="62" rx="13" ry="32" transform="rotate(32 84 62)"/></g>
+    <g fill="#4a8048"><ellipse cx="50" cy="80" rx="11" ry="26" transform="rotate(-50 50 80)"/><ellipse cx="76" cy="82" rx="11" ry="26" transform="rotate(50 76 82)"/></g>
+    <path d="M30 100 H94 L86 166 H38 Z" fill="#d98b5f"/><rect x="26" y="96" width="72" height="12" rx="4" fill="#e9a37a"/></svg>
+  <svg class="deco d-plant r" viewBox="0 0 120 170"><g fill="#6aa564"><ellipse cx="60" cy="40" rx="12" ry="36"/><ellipse cx="38" cy="62" rx="12" ry="30" transform="rotate(-40 38 62)"/><ellipse cx="84" cy="64" rx="12" ry="30" transform="rotate(40 84 64)"/></g>
+    <path d="M34 100 H90 L84 166 H40 Z" fill="#f2efe8"/><rect x="30" y="96" width="64" height="12" rx="4" fill="#ffffff"/></svg>
+  <svg class="deco d-window" viewBox="0 0 210 240"><rect x="0" y="0" width="210" height="240" rx="105" ry="90" fill="#ffffff"/>
+    <rect x="12" y="12" width="186" height="216" rx="93" ry="80" fill="#cfe6ef"/><circle cx="150" cy="70" r="20" fill="#fff6d8"/>
+    <path d="M105 12 V228 M12 120 H198" stroke="#ffffff" stroke-width="8"/></svg>
+  <svg class="deco d-flags" viewBox="0 0 1200 70" preserveAspectRatio="none"><path d="M0 8 Q600 60 1200 8" stroke="#c9a385" stroke-width="2" fill="none"/>
+    <g id="flags"></g></svg>
+  <span class="lamp" style="left:18%"></span>
+  <span class="lamp" style="left:50%"></span>
+  <span class="lamp" style="left:82%"></span>
+</div>
 <header>
-  <img src="assets/bookbook.png" alt="">
+  <img src="assets/logo.png" alt="BOOKGREEM">
+  <span class="sep"></span>
   <div>
-    <h1>북북이 그림책 책장</h1>
-    <p>아이들이 직접 쓰고 그린 그림책이에요. 책을 눌러 펼쳐 보세요.</p>
+    <h1><img class="title" src="assets/title.png" alt="북그림 책방"></h1>
+    <p>어린이 작가들이 쓰고 그린 그림책을 펴냅니다.<br>책을 눌러 펼쳐 보세요.</p>
   </div>
 </header>
 
 <main class="case" id="case"></main>
-<footer>북그림 · 그림책을 만든 모든 작가님들께 박수를 👏</footer>
+<footer>펴낸 곳 · 북그림 BOOKGREEM<br>모든 그림책의 저작권은 어린이 작가에게 있습니다.</footer>
 
 <section class="viewer" id="viewer" aria-modal="true" role="dialog">
   <div class="vtop">
@@ -262,6 +373,9 @@ function drawShelves() {
     el.appendChild(shelf);
     const plank = document.createElement("div"); plank.className = "plank"; el.appendChild(plank);
   }
+  el.insertAdjacentHTML("afterbegin", `<svg class="deco d-cup" viewBox="0 0 64 70"><path d="M22 6 q-6 8 0 14 q6 6 0 14 M36 4 q-6 8 0 14 q6 6 0 14" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>
+    <path d="M8 34 H48 V52 a14 14 0 0 1 -14 14 H22 a14 14 0 0 1 -14 -14 Z" fill="#f6efe2"/><path d="M48 38 h4 a8 8 0 0 1 0 16 h-4" stroke="#f6efe2" stroke-width="5" fill="none"/>
+    <rect x="8" y="34" width="40" height="6" fill="#d9c5a8"/><ellipse cx="30" cy="68" rx="28" ry="3" fill="rgba(0,0,0,.25)"/></svg>`);
 }
 let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { drawShelves(); if (cur) sizeBook(); }, 150); });
 
@@ -397,6 +511,54 @@ $("pwform").onsubmit = async (e) => {
     $("pwmsg").textContent = err.message === "format" ? "파일을 읽을 수 없어요." : "비밀번호가 맞지 않아요.";
   } finally { ok.disabled = false; }
 };
+/* 뒤쪽 벽 책장 그림 (책등을 그려서 무늬로) */
+const THEME = new URLSearchParams(location.search).get("theme") || document.body.dataset.theme || "white";
+document.body.dataset.theme = THEME;
+(function drawFlags() {
+  const g = document.getElementById("flags"), cl = ["#ffb59a", "#9dd2c4", "#ffe08a", "#c9b6f0", "#9cc9f0"];
+  let h = "";
+  for (let i = 0; i < 24; i++) {
+    const x = 25 + i * 48, y = 8 + 52 * (1 - Math.pow((x - 600) / 600, 2)) * .82;
+    h += `<path d="M${x - 16} ${y} L${x + 16} ${y} L${x} ${y + 30} Z" fill="${cl[i % cl.length]}"/>`;
+  }
+  g.innerHTML = h;
+})();
+(function drawBackwall() {
+  const W = 900, ROW = 150, ROWS = 2, c = document.createElement("canvas");
+  c.width = W; c.height = ROW * ROWS;
+  const g = c.getContext("2d");
+  const PAL = {
+    cafe:   { c: ["#b5523b", "#d08a3c", "#e3b85c", "#6f8f5e", "#4f7a8c", "#7a5a8c", "#c7684f", "#f0dcb4", "#8c6a3f", "#a63f3f", "#d9a25e", "#efe3c9"], back: "#4a2f1a", plank: "#7d5230" },
+    white:  { c: ["#e8d9c0", "#c9d8c5", "#d7e3ea", "#f1e4d0", "#bfcfb8", "#e9cfc0", "#ffffff", "#d9cbb4", "#a9c2a2", "#c8d6df"], back: "#efe8dc", plank: "#e2cfb0" },
+    night:  { c: ["#7a2f2a", "#2f4a3a", "#1f3a4a", "#8c6a2e", "#4a2a3a", "#c9a35a", "#3a2a1a", "#5a6a4a", "#d9c7a0", "#6a3a2a"], back: "#15201a", plank: "#3a2717" },
+    pastel: { c: ["#ffb59a", "#9dd2c4", "#ffe08a", "#c9b6f0", "#9cc9f0", "#ffd0dc", "#bfe3a8", "#fff1c9", "#f7a8b8", "#a8d8ea"], back: "#f8e8da", plank: "#f1cdb5" },
+  }[THEME] || {};
+  const cols = PAL.c;
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let r = 0; r < ROWS; r++) {
+    const base = (r + 1) * ROW - 14;
+    g.fillStyle = PAL.back; g.fillRect(0, r * ROW, W, ROW);
+    let x = 0;
+    while (x < W) {
+      if (rnd() < .06) { x += 20 + rnd() * 40; continue; }            // 빈 자리
+      const w = 12 + rnd() * 22, h = 80 + rnd() * 46;
+      const lean = rnd() < .05;
+      g.save();
+      if (lean) { g.translate(x, base); g.rotate(-.18); g.translate(-x, -base); }
+      g.fillStyle = cols[Math.floor(rnd() * cols.length)];
+      g.fillRect(x, base - h, w, h);
+      g.fillStyle = "rgba(255,255,255,.18)"; g.fillRect(x + 2, base - h + 10, w - 4, 3);   // 책등 띠
+      g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + w - 2, base - h, 2, h);
+      g.restore();
+      x += w + 1;
+    }
+    g.fillStyle = PAL.plank; g.fillRect(0, base, W, 14);                 // 선반
+    g.fillStyle = "rgba(0,0,0,.3)"; g.fillRect(0, base + 14, W, 4);
+  }
+  const el = document.getElementById("backwall");
+  el.style.backgroundImage = `url(${c.toDataURL("image/png")})`;
+  el.style.backgroundSize = `${W}px ${ROW * ROWS}px`;
+})();
 load();
 </script>
 </body>

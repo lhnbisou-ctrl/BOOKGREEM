@@ -29,7 +29,7 @@
   .tabs a:not(.on):hover { padding-bottom: 11px; }
   .sheet { max-width: 1160px; margin: 0 max(20px, calc((100% - 1160px) / 2)) 40px; background: var(--paper); border-radius: 0 14px 14px 14px;
            box-shadow: 0 10px 30px rgba(70,40,15,.12); padding: 4px 0 20px; min-height: 60vh; }
-  .sheet .gate { box-shadow: none; margin-top: 8vh; background: #fff; border: 2px solid var(--line); }
+  
   header h1 img.title { display: block; height: 26px; margin-bottom: 6px; }
   /* 비밀번호 */
   .gate { max-width: 360px; margin: 12vh auto 0; background: var(--paper); border-radius: 18px; padding: 26px;
@@ -40,6 +40,52 @@
                     border-radius: 10px; background: #fff; color: var(--ink); }
   input:focus, textarea:focus { outline: none; border-color: var(--accent); }
   .msg { min-height: 20px; margin-top: 8px; font-size: 13px; color: #c0392b; }
+  /* ---------- 사물함 ---------- */
+  .lockers { padding: 18px 26px 30px; }
+  .lockers h2 { font-size: 17px; margin: 6px 0 4px; }
+  .lockers > p { margin: 0 0 18px; font-size: 13px; color: var(--sub); }
+  .lgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
+           background: linear-gradient(#c4a67c, #b8976a); padding: 14px; border-radius: 12px;
+           box-shadow: inset 0 0 0 4px rgba(0,0,0,.06), 0 10px 22px rgba(70,40,15,.18); }
+  .lwrap { position: relative; }
+  .locker { position: relative; width: 100%; aspect-ratio: .78; border: 0; cursor: pointer; font: inherit; color: var(--ink);
+            border-radius: 8px; padding: 0;
+            background: linear-gradient(100deg, #f1e2c6, #e8d3b0 55%, #dfc79f);
+            box-shadow: inset 0 0 0 2px rgba(120,85,45,.25), inset 0 0 0 9px #ead8b8, inset 0 0 0 10px rgba(120,85,45,.25), 0 4px 0 #9f7f55;
+            transition: transform .2s, box-shadow .2s; transform-origin: 0 50%; }
+  .locker:hover { transform: perspective(600px) rotateY(-14deg); box-shadow: inset 0 0 0 2px rgba(120,85,45,.25), inset 0 0 0 9px #ead8b8, inset 0 0 0 10px rgba(120,85,45,.25), 10px 6px 14px rgba(0,0,0,.25); }
+  .locker .vent { position: absolute; left: 22%; right: 22%; top: 13%; height: 22px;
+                  background: repeating-linear-gradient(#a98760 0 3px, transparent 3px 7px); border-radius: 2px; opacity: .55; }
+  .locker .num { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 10.5px; font-weight: 800; color: #8a6a44; letter-spacing: 1px; }
+  .locker .plate { position: absolute; left: 14%; right: 14%; top: 36%; padding: 9px 6px; background: #fffdf8; border-radius: 4px;
+                   font-size: 13.5px; font-weight: 700; line-height: 1.3; text-wrap: balance;
+                   box-shadow: 0 1px 2px rgba(0,0,0,.2), inset 0 0 0 1px rgba(0,0,0,.06); }
+  .locker .handle { position: absolute; right: 14%; top: 72%; width: 30px; height: 30px; border-radius: 50%;
+                    background: radial-gradient(circle at 40% 35%, #fff6df, #c9a36b 60%, #8f6c3c);
+                    box-shadow: 0 2px 3px rgba(0,0,0,.3); }
+  .locker .handle::after { content: ""; position: absolute; left: 13px; top: 9px; width: 4px; height: 11px; border-radius: 2px; background: #5a4126; }
+  .noroom { grid-column: 1 / -1; text-align: center; padding: 40px 0; color: #fff8ec; font-size: 14px; }
+  .back { margin: 10px 0 0; }
+  /* ---------- 창 ---------- */
+  .modal { position: fixed; inset: 0; z-index: 80; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+  .modal.open { display: flex; }
+  .modal .gate { margin: 0; width: min(360px, 90vw); }
+  .row2 { display: flex; gap: 8px; margin-top: 6px; } .row2 .btn { flex: 1; }
+  /* ---------- 관리자 ---------- */
+  .foot { text-align: center; padding: 6px 0 0; }
+  .adminlink { font-size: 11px; color: var(--sub); opacity: .6; background: none; border: 0; cursor: pointer; font-family: inherit; }
+  .adminlink:hover { opacity: 1; text-decoration: underline; }
+  .adminbar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; display: none;
+              background: #3b2a1c; color: #fff3e2; border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 13px;
+              box-shadow: 0 6px 18px rgba(0,0,0,.3); align-items: center; gap: 10px; }
+  body.admin .adminbar { display: flex; }
+  .adminbar button { border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; }
+  .abtn { position: absolute; top: -10px; z-index: 5; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
+          color: #fff; cursor: pointer; display: none; padding: 0; line-height: 0; box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  .abtn.ren { left: -10px; background: #e8743c; } .abtn.del { right: -10px; background: #c0392b; }
+  body.admin .abtn { display: block; }
+  .cardwrap { position: relative; }
+  .cardwrap .card { display: block; width: 100%; }
   /* 시안 목록 */
   .room { max-width: 1160px; margin: 0 auto; padding: 6px 20px 40px; display: none; }
   .room h2 { font-size: 17px; margin: 10px 0 14px; }
@@ -102,19 +148,39 @@
 <nav class="tabs"><a href="../">그림책 책장</a><a class="on" href="./">시안 확인</a></nav>
 <div class="sheet">
 
-<form class="gate" id="gate">
-  <h2>🔒 비밀번호</h2>
-  <p>학교·센터에서 받은 시안 확인 비밀번호를 넣어 주세요.</p>
-  <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
-  <div class="msg" id="gmsg"></div>
-  <button class="btn orange" id="enter" style="width:100%;margin-top:6px">들어가기</button>
-</form>
+<section class="lockers" id="lockers">
+  <h2>학교·센터 사물함</h2>
+  <p>우리 학교·센터 사물함을 누르고 받은 비밀번호를 넣어 주세요.</p>
+  <div class="lgrid" id="lgrid"></div>
+</section>
 
 <main class="room" id="room">
+  <button class="btn back" id="back">← 사물함으로</button>
   <h2 id="roomtitle"></h2>
   <div class="grid" id="grid"></div>
 </main>
+<div class="foot"><button class="adminlink" id="adminlink">관리</button></div>
 </div>
+
+<section class="modal" id="gatemodal">
+  <form class="gate" id="gate">
+    <h2 id="gatetitle">🔒 사물함</h2>
+    <p>받은 비밀번호를 넣어 주세요.</p>
+    <input type="password" id="pw" placeholder="비밀번호" autocomplete="off">
+    <div class="msg" id="gmsg"></div>
+    <div class="row2"><button type="button" class="btn" id="gcancel">취소</button><button class="btn orange" id="enter">열기</button></div>
+  </form>
+</section>
+<section class="modal" id="admodal">
+  <form class="gate" id="adform">
+    <h2>관리자</h2>
+    <p>관리자 비밀번호를 넣으면 사물함과 시안을 고치거나 뺄 수 있어요.</p>
+    <input type="password" id="adpw" placeholder="관리자 비밀번호" autocomplete="off">
+    <div class="msg" id="admsg"></div>
+    <div class="row2"><button type="button" class="btn" id="adcancel">취소</button><button class="btn orange" id="adok">들어가기</button></div>
+  </form>
+</section>
+<div class="adminbar" id="adminbar">🔐 관리자 모드 · 주황 버튼 이름 고치기 · 빨간 버튼 빼기 <button id="adminout">끝내기</button></div>
 
 <section class="view" id="view">
   <div class="stagewrap">
@@ -144,13 +210,14 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let SLUG = new URLSearchParams(location.search).get("r") || "";
-let KEY = null, ROOM = null, cur = null, urls = [], leaves = [], flipped = 0;
+let KEY = null, ROOM = null, ROOMS = [], RSALT = null, cur = null, urls = [], leaves = [], flipped = 0;
+let target = null;
 
 /* ---------- 암호 ---------- */
 async function deriveKey(pw, salt) {
   const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 200000, hash: "SHA-256" },
-                                 base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+                                 base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 async function getBin(path) { const r = await fetch(path + "?v=" + Date.now()); if (!r.ok) throw new Error("nofile"); return new Uint8Array(await r.arrayBuffer()); }
 async function decryptPage(path) {
@@ -159,46 +226,78 @@ async function decryptPage(path) {
   return URL.createObjectURL(new Blob([plain], { type: "image/jpeg" }));
 }
 
+const PEN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+const BIN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+function abtns(wrap, onRen, onDel) {
+  const r = document.createElement("button"); r.type = "button"; r.className = "abtn ren"; r.title = "이름 고치기"; r.innerHTML = PEN; r.onclick = (e) => { e.stopPropagation(); onRen(); };
+  const d = document.createElement("button"); d.type = "button"; d.className = "abtn del"; d.title = "빼기"; d.innerHTML = BIN; d.onclick = (e) => { e.stopPropagation(); onDel(); };
+  wrap.append(r, d);
+}
+
+/* ---------- 사물함 ---------- */
+async function loadRooms() {
+  try { ROOMS = await (await fetch("rooms.json?" + Date.now(), { cache: "no-store" })).json(); } catch (e) { ROOMS = []; }
+  ROOMS = ROOMS.map(x => typeof x === "string" ? { slug: x, name: "시안 확인방" } : x);
+  drawLockers();
+  const r = ROOMS.find(x => x.slug === SLUG);
+  if (r) askRoom(r);
+}
+function drawLockers() {
+  const g = $("lgrid"); g.innerHTML = "";
+  if (!ROOMS.length) { g.innerHTML = '<div class="noroom">아직 만든 사물함이 없어요.</div>'; return; }
+  ROOMS.forEach((r, i) => {
+    const wrap = document.createElement("div"); wrap.className = "lwrap";
+    const b = document.createElement("button"); b.className = "locker"; b.type = "button";
+    b.innerHTML = `<span class="num">${String(i + 1).padStart(2, "0")}</span><span class="vent"></span><span class="plate">${esc(r.name)}</span><span class="handle"></span>`;
+    b.onclick = () => askRoom(r);
+    wrap.appendChild(b);
+    abtns(wrap, () => renameRoom(r), () => deleteRoom(r));
+    g.appendChild(wrap);
+  });
+}
+function askRoom(r) {
+  const saved = sessionStorage.getItem("bb_pw_" + r.slug);
+  if (saved) return enterRoom(r, saved).catch(() => { sessionStorage.removeItem("bb_pw_" + r.slug); askRoom(r); });
+  target = r; $("gatetitle").textContent = "🔒 " + r.name; $("pw").value = ""; $("gmsg").textContent = "";
+  $("gatemodal").classList.add("open"); setTimeout(() => $("pw").focus(), 50);
+}
+$("gcancel").onclick = () => $("gatemodal").classList.remove("open");
 $("gate").onsubmit = async (e) => {
   e.preventDefault();
   $("enter").disabled = true; $("gmsg").style.color = "#7a6450"; $("gmsg").textContent = "여는 중…";
-  try {
-    /* 주소에 방이 있으면 그 방만, 없으면 모든 방에 비밀번호를 맞춰 봄 */
-    let slugs = /^[a-z0-9-]{4,40}$/.test(SLUG) ? [SLUG] : [];
-    if (!slugs.length) {
-      try { slugs = await (await fetch("rooms.json?" + Date.now())).json(); } catch (e) { slugs = []; }
-      if (!slugs.length) throw new Error("noroom");
-    }
-    let found = false;
-    for (const sl of slugs) {
-      try {
-        const b = await getBin(`${sl}/room.bin`);
-        KEY = await deriveKey($("pw").value, b.slice(4, 20));
-        const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, KEY, b.slice(32));
-        ROOM = JSON.parse(new TextDecoder().decode(plain)); SLUG = sl; found = true; break;
-      } catch (e) { if (slugs.length === 1 && e.message === "nofile") throw e; }
-    }
-    if (!found) throw new Error("badpw");
-    history.replaceState(null, "", "?r=" + SLUG);
-    sessionStorage.setItem("bb_pw_" + SLUG, $("pw").value);
-    openRoom();
-  } catch (err) {
-    $("gmsg").style.color = "#c0392b";
-    $("gmsg").textContent = err.message === "noroom" || err.message === "nofile" ? "아직 열린 시안 확인방이 없거나 주소가 맞지 않아요." : "비밀번호가 맞지 않아요.";
-  } finally { $("enter").disabled = false; }
+  try { await enterRoom(target, $("pw").value); $("gatemodal").classList.remove("open"); }
+  catch (err) { $("gmsg").style.color = "#c0392b"; $("gmsg").textContent = err.message === "nofile" ? "사물함을 찾지 못했어요." : "비밀번호가 맞지 않아요."; }
+  finally { $("enter").disabled = false; }
+};
+async function enterRoom(r, pw) {
+  const b = await getBin(`${r.slug}/room.bin`);
+  const key = await deriveKey(pw, b.slice(4, 20));
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, key, b.slice(32));
+  KEY = key; RSALT = b.slice(4, 20); SLUG = r.slug;
+  ROOM = JSON.parse(new TextDecoder().decode(plain)); ROOM.name = r.name;
+  sessionStorage.setItem("bb_pw_" + r.slug, pw);
+  history.replaceState(null, "", "?r=" + r.slug);
+  openRoom();
+}
+$("back").onclick = () => {
+  ROOM = null; KEY = null; SLUG = ""; history.replaceState(null, "", "./");
+  $("room").style.display = "none"; $("lockers").style.display = "";
+  $("roomname").textContent = "그림책 시안을 넘겨 보고 수정할 곳을 남겨 주세요."; document.title = "북그림 시안 확인방";
 };
 
 async function openRoom() {
-  $("gate").style.display = "none"; $("room").style.display = "block";
-  $("roomname").textContent = ROOM.name + " 시안 확인방 · 넘겨 보고 수정할 곳을 남겨 주세요.";
+  $("lockers").style.display = "none"; $("room").style.display = "block";
+  $("roomname").textContent = ROOM.name + " 사물함 · 넘겨 보고 수정할 곳을 남겨 주세요.";
   document.title = ROOM.name + " · 북그림 시안 확인방";
-  $("roomtitle").textContent = ROOM.proofs.length ? `시안 ${ROOM.proofs.length}권` : "아직 올라온 시안이 없어요.";
+  $("roomtitle").textContent = ROOM.name + (ROOM.proofs.length ? ` · 시안 ${ROOM.proofs.length}권` : " · 아직 올라온 시안이 없어요.");
   const g = $("grid"); g.innerHTML = "";
   for (const p of ROOM.proofs) {
     const btn = document.createElement("button"); btn.className = "card";
     btn.innerHTML = `<div class="cv"></div><b>${esc(p.title)}</b>${p.author ? `<small>${esc(p.author)}</small>` : ""}<span class="cnt" data-id="${p.id}"></span>`;
     btn.onclick = () => openProof(p);
-    g.appendChild(btn);
+    const wrap = document.createElement("div"); wrap.className = "cardwrap"; wrap.appendChild(btn);
+    abtns(wrap, () => renameProof(p), () => deleteProof(p));
+    g.appendChild(wrap);
     decryptPage(`${SLUG}/${p.cover}`).then(u => btn.querySelector(".cv").style.backgroundImage = `url(${u})`).catch(() => {});
   }
   loadFeedback();
@@ -316,9 +415,120 @@ $("fbform").onsubmit = async (e) => {
   finally { $("fbsend").disabled = false; }
 };
 
-/* 같은 창에서 다시 들어오면 비밀번호 기억 */
-const saved = sessionStorage.getItem("bb_pw_" + SLUG);
-if (saved) { $("pw").value = saved; $("gate").requestSubmit(); }
+/* ---------- 관리자 (GitHub 키는 관리자 비밀번호로 잠겨 있음) ---------- */
+let ADMIN = null;
+$("adminlink").onclick = () => { $("adpw").value = ""; $("admsg").textContent = ""; $("admodal").classList.add("open"); setTimeout(() => $("adpw").focus(), 50); };
+$("adcancel").onclick = () => $("admodal").classList.remove("open");
+$("adminout").onclick = () => { ADMIN = null; document.body.classList.remove("admin"); };
+$("adform").onsubmit = async (e) => {
+  e.preventDefault();
+  $("adok").disabled = true; $("admsg").style.color = "#7a6450"; $("admsg").textContent = "확인하는 중…";
+  try {
+    const r = await fetch("../admin.bin?" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("none");
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (new TextDecoder().decode(b.slice(0, 4)) !== "BBA1") throw new Error("none");
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("adpw").value), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b.slice(4, 20), iterations: 600000, hash: "SHA-256" },
+                                              base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    ADMIN = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, key, b.slice(32))));
+    $("admodal").classList.remove("open"); document.body.classList.add("admin");
+  } catch (err) {
+    $("admsg").style.color = "#c0392b";
+    $("admsg").textContent = err.message === "none" ? "관리자 비밀번호가 아직 정해지지 않았어요." : "비밀번호가 맞지 않아요.";
+  } finally { $("adok").disabled = false; }
+};
+async function gh(method, path, body) {
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(ADMIN.repo)}${path}`, {
+    method, cache: "no-store", headers: { Authorization: `Bearer ${ADMIN.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j };
+}
+const toB64 = (u8) => { let bin = ""; u8.forEach(x => bin += String.fromCharCode(x)); return btoa(bin); };
+const fromB64 = (b64) => Uint8Array.from(atob(b64.replace(/\s/g, "")), c => c.charCodeAt(0));
+const strB64 = (str) => toB64(new TextEncoder().encode(str));
+async function saveRepo(build, msg) {
+  /* build(read) → { puts: {경로: base64}, dels: [폴더/] } 를 최신 상태 위에 커밋 하나로 */
+  let last = "";
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const br = ADMIN.branch || "main";
+    const ref = await gh("GET", `/git/ref/heads/${br}`); if (!ref.ok) throw new Error("키 확인 " + ref.status);
+    const head = ref.j.object.sha;
+    const cm = await gh("GET", `/git/commits/${head}`); if (!cm.ok) throw new Error("저장소 읽기 " + cm.status);
+    const read = async (path) => { const c = await gh("GET", `/contents/${path}?ref=${head}`); if (!c.ok) throw new Error(`${path} 읽기 ${c.status}`); return c.j.content; };
+    const { puts = {}, dels = [] } = await build(read);
+    let items = [];
+    for (const [path, b64] of Object.entries(puts)) {
+      const bl = await gh("POST", "/git/blobs", { content: b64, encoding: "base64" });
+      if (!bl.ok) throw new Error("쓰기 권한 " + bl.status + " " + (bl.j.message || ""));
+      items.push({ path, mode: "100644", type: "blob", sha: bl.j.sha });
+    }
+    if (dels.length) {
+      const tr = await gh("GET", `/git/trees/${cm.j.tree.sha}?recursive=1`);
+      items = items.concat(tr.j.tree.filter(x => x.type === "blob" && dels.some(d => x.path.startsWith(d))).map(x => ({ path: x.path, mode: "100644", type: "blob", sha: null })));
+    }
+    const nt = await gh("POST", "/git/trees", { base_tree: cm.j.tree.sha, tree: items }); if (!nt.ok) throw new Error("목록 " + nt.status);
+    const nc = await gh("POST", "/git/commits", { message: msg, tree: nt.j.sha, parents: [head] }); if (!nc.ok) throw new Error("저장 " + nc.status);
+    const up = await gh("PATCH", `/git/refs/heads/${br}`, { sha: nc.j.sha });
+    if (up.ok) return;
+    last = `반영 ${up.status} ${up.j.message || ""}`;
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  throw new Error(last);
+}
+async function adminDo(work, done) {
+  if (!ADMIN) return;
+  document.body.style.cursor = "progress";
+  try { await work(); alert(done + " 1~2분 뒤 모든 사람에게 반영돼요."); }
+  catch (err) { alert("하지 못했어요: " + err.message); }
+  finally { document.body.style.cursor = ""; }
+}
+const roomsList = async (read) => JSON.parse(new TextDecoder().decode(fromB64(await read("proof/rooms.json")))).map(x => typeof x === "string" ? { slug: x, name: "시안 확인방" } : x);
+function renameRoom(r) {
+  const name = prompt("사물함 이름 (학교·센터)", r.name); if (!name || !name.trim()) return;
+  return adminDo(async () => {
+    let list;
+    await saveRepo(async (read) => { list = (await roomsList(read)).map(x => x.slug === r.slug ? { ...x, name: name.trim() } : x);
+      return { puts: { "proof/rooms.json": strB64(JSON.stringify(list)) } }; }, `사물함 이름 고치기: ${name.trim()}`);
+    ROOMS = list; drawLockers();
+  }, "고쳤어요.");
+}
+function deleteRoom(r) {
+  if (!confirm(`'${r.name}' 사물함을 통째로 뺄까요?\n안에 있는 시안도 모두 지워지고 되돌릴 수 없어요.`)) return;
+  return adminDo(async () => {
+    let list;
+    await saveRepo(async (read) => { list = (await roomsList(read)).filter(x => x.slug !== r.slug);
+      return { puts: { "proof/rooms.json": strB64(JSON.stringify(list)) }, dels: [`proof/${r.slug}/`] }; }, `사물함 빼기: ${r.name}`);
+    ROOMS = list; drawLockers();
+  }, "뺐어요.");
+}
+async function changeRoom(change, msg, dels = []) {
+  /* 사물함 안 목록(room.bin)을 최신으로 받아 고치고 같은 비밀번호로 다시 잠그기 */
+  await saveRepo(async (read) => {
+    const b = fromB64(await read(`proof/${SLUG}/room.bin`));
+    const obj = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, KEY, b.slice(32))));
+    change(obj); ROOM.proofs = obj.proofs;
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, KEY, new TextEncoder().encode(JSON.stringify(obj))));
+    const out = new Uint8Array(4 + 16 + 12 + ct.length);
+    out.set(new TextEncoder().encode("BBK1"), 0); out.set(b.slice(4, 20), 4); out.set(iv, 20); out.set(ct, 32);
+    return { puts: { [`proof/${SLUG}/room.bin`]: toB64(out) }, dels };
+  }, msg);
+  openRoom();
+}
+function renameProof(p) {
+  const t = prompt("시안 제목", p.title); if (t === null || !t.trim()) return;
+  const a = prompt("작가 이름 (없으면 비워 두세요)", p.author || ""); if (a === null) return;
+  const when = new Date().toISOString();
+  return adminDo(() => changeRoom(o => { o.proofs = o.proofs.map(x => x.id === p.id ? { ...x, title: t.trim(), author: a.trim(), edited: when } : x); }, `시안 이름 고치기: ${t.trim()}`), "고쳤어요.");
+}
+function deleteProof(p) {
+  if (!confirm(`'${p.title}' 시안을 이 사물함에서 뺄까요?\n되돌릴 수 없어요.`)) return;
+  return adminDo(() => changeRoom(o => { o.proofs = o.proofs.filter(x => x.id !== p.id); }, `시안 빼기: ${p.title}`, [`proof/${SLUG}/${p.id}/`]), "뺐어요.");
+}
+
+loadRooms();
 </script>
 </body>
 </html>

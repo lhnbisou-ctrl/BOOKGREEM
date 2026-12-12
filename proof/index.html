@@ -118,11 +118,11 @@
   .vbottom { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 14px; font-size: 14px; }
   .arrow { width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer; background: rgba(255,250,240,.92); font-size: 20px; color: var(--ink); }
   .arrow:disabled { opacity: .3; }
-  .panel { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; min-height: 0; }
+  .panel { background: var(--paper); color: var(--ink); display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
   .panel .head { padding: 16px 16px 8px; border-bottom: 1px solid var(--line); }
   .panel .head b { font-size: 15px; }
   .panel .head p { margin: 4px 0 0; font-size: 12px; color: var(--sub); }
-  .list { flex: 1; overflow: auto; padding: 10px 16px; }
+  .list { flex: 1 0 110px; overflow: auto; padding: 10px 16px; }
   .fb { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; margin-bottom: 9px; font-size: 13.5px; background: #fff; }
   .fb .meta { font-size: 11.5px; color: var(--sub); margin-bottom: 3px; display: flex; justify-content: space-between; gap: 8px; }
   .fb .pg { color: var(--accent); font-weight: 700; cursor: pointer; }
@@ -143,6 +143,11 @@
   .chk.locked { cursor: default; } .chk.locked input { cursor: default; }
   .chk .when { color: #3a8a5a; font-weight: 700; font-size: 12px; }
   .finalbar { display: none; padding: 9px 12px; border-radius: 10px; background: #e7f4ec; color: #2d6e48; font-size: 13px; font-weight: 700; text-align: center; }
+  .consent { display: none; padding: 12px; border-radius: 12px; background: #fff; border: 2px solid #f0c9a8; font-size: 13.5px; line-height: 1.5; }
+  .consent b { display: block; margin-bottom: 4px; }
+  .consent small { display: block; color: var(--sub); font-size: 11.5px; margin: 4px 0 10px; }
+  .consent .row2 .btn { font-size: 13px; padding: 8px 10px; }
+  .consent.answered { border-color: var(--line); background: #faf7f2; }
   .card .st { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; }
   .card .st.fin { color: #2d8a55; } .card .st.rev { color: #b8862f; }
   @media (max-width: 860px) {
@@ -210,7 +215,13 @@
         <span><b>수정 피드백 완료</b><small>고칠 곳을 모두 남겼어요. 수정본을 받아 다시 확인할게요.</small><span class="when" id="whenRev"></span></span></label>
       <label class="chk final" id="chk2"><input type="checkbox" id="cbFinal">
         <span><b>최종 확인 완료</b><small class="warn">체크하시면 이 시안 그대로 인쇄를 진행합니다.<br>인쇄 후에는 수정이 불가하며,<br>확인하신 시안의 오류로 인한 재제작은 어렵습니다.</small><span class="when" id="whenFinal"></span></span></label>
-      <div class="finalbar" id="finalbar">✅ 최종 확인이 끝났어요. 이 시안으로 인쇄를 진행합니다.</div>
+      <div class="finalbar" id="finalbar">✅ 최종 확인되었습니다. 이 시안으로 인쇄를 진행합니다.</div>
+      <div class="consent" id="consent">
+        <b>완성된 그림책을 북그림 책방 '그림책 책장'에 전시해도 될까요?</b>
+        아이들이 만든 책을 더 많은 분들이 볼 수 있도록 온라인 책장에 꽂아 두려고 해요.
+        <small>책장은 누구나 넘겨 볼 수 있고, PDF 내려받기는 기관 비밀번호를 아는 분만 할 수 있어요.</small>
+        <div class="row2"><button type="button" class="btn" id="cnNo">전시하지 않을게요</button><button type="button" class="btn orange" id="cnYes">전시해도 좋아요</button></div>
+      </div>
     </div>
     <form class="form" id="fbform">
       <div class="row">
@@ -397,6 +408,7 @@ let FB = [];
 /* 확인 체크는 시안 차수(1차·2차…)마다 따로: 수정본을 올리면 다시 체크할 수 있음 */
 const verOf = (pid) => (ROOM.proofs.find(x => x.id === pid) || {}).version || 1;
 const REV = (pid) => `[수정 완료 ${verOf(pid)}차]`, FIN = (pid) => `[최종 확인 ${verOf(pid)}차]`;
+const OKSHOW = (pid) => `[책장 전시 동의 ${verOf(pid)}차]`, NOSHOW = (pid) => `[책장 전시 안 함 ${verOf(pid)}차]`;
 const isStatus = (f) => String(f.page).startsWith("[");
 const statusOf = (pid) => ({ rev: FB.find(f => f.proof === pid && f.page === REV(pid)), fin: FB.find(f => f.proof === pid && f.page === FIN(pid)) });
 const whenText = (f) => `✔ ${f.name || "이름 없음"} · ${new Date(f.t).toLocaleDateString("ko-KR")}`;
@@ -435,7 +447,29 @@ function drawStatus() {
   $("whenRev").textContent = st.rev ? whenText(st.rev) : ""; $("whenFinal").textContent = fin ? whenText(st.fin) : "";
   $("finalbar").style.display = fin ? "block" : "none";
   $("fbform").style.display = fin ? "none" : "";           // 최종 확인 뒤에는 피드백을 더 남길 수 없음
+  /* 최종 확인 뒤: 책장 전시 동의 묻기 */
+  const yes = FB.find(f => f.proof === cur.id && f.page === OKSHOW(cur.id));
+  const no = FB.find(f => f.proof === cur.id && f.page === NOSHOW(cur.id));
+  const box = $("consent");
+  box.style.display = fin ? "block" : "none";
+  const ans = yes || no;
+  box.classList.toggle("answered", !!ans);
+  box.querySelector(".row2").style.display = ans ? "none" : "";
+  let line = box.querySelector(".ans");
+  if (!line) { line = document.createElement("div"); line.className = "ans when"; box.appendChild(line); }
+  line.textContent = yes ? `✔ 전시에 동의해 주셨어요. 고맙습니다! (${whenText(yes).slice(2)})`
+                   : no ? `✔ 전시하지 않기로 하셨어요. (${whenText(no).slice(2)})` : "";
 }
+async function answerShow(ok) {
+  if (!needName()) return;
+  if (!confirm(ok ? "완성된 그림책을 '그림책 책장'에 전시하는 데 동의하시나요?" : "책장에 전시하지 않을까요?")) return;
+  $("cnYes").disabled = $("cnNo").disabled = true;
+  try { await postStatus(ok ? OKSHOW(cur.id) : NOSHOW(cur.id), ok ? "그림책 책장 전시 동의" : "그림책 책장 전시 안 함"); }
+  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); }
+  finally { $("cnYes").disabled = $("cnNo").disabled = false; }
+}
+$("cnYes").onclick = () => answerShow(true);
+$("cnNo").onclick = () => answerShow(false);
 async function postStatus(page, text) {
   await fetch(ROOM.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ room: SLUG, key: ROOM.key, roomName: ROOM.name, proof: cur.id, proofTitle: cur.title,

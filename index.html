@@ -92,7 +92,7 @@
     position: relative; z-index: 3; transform: translateY(14px);
   }
   .label small { display: block; color: #8a7360; font-size: 11.5px; }
-  .empty { color: #f5e6d3; text-align: center; padding: 70px 0 60px; font-size: 16px; width: 100%; }
+  .empty { color: var(--empty, #f5e6d3); text-align: center; padding: 70px 0 60px; font-size: 16px; width: 100%; }
 
   /* ---------- 책 보기 ---------- */
   .viewer {
@@ -237,7 +237,7 @@
     --floor: linear-gradient(#8a5a33, #6b4224); }
   body[data-theme="cafe"] .d-board, body[data-theme="cafe"] .d-cup { display: block; }
   /* B. 화이트 우드 & 초록 식물 */
-  body[data-theme="white"] { --bg: #f4f1ea; --bw: #e6ded0; --bw-op: .5; --bw-blur: 2.6px;
+  body[data-theme="white"] { --empty: #9a8470; --bg: #f4f1ea; --bw: #e6ded0; --bw-op: .5; --bw-blur: 2.6px;
     --wood: #e2c9a2; --wood-dark: #c4a67c; --wood-light: #f1e2c6; --in1: #efe6d6; --in2: #f5eee2; --in3: #f8f3ea;
     --glow1: rgba(255,255,250,.85); --glow2: rgba(255,255,245,.4); --tint1: rgba(250,248,242,.6); --tint2: rgba(245,241,232,.4); --tint3: rgba(120,100,70,.12);
     --floor: linear-gradient(#e0c9a6, #cdb08a); --shade: linear-gradient(#ffffff, #ece6dc); --shade-r: 50%; }
@@ -251,7 +251,7 @@
   body[data-theme="night"] .lamp::after { box-shadow: 0 30px 90px 40px rgba(255, 190, 100, .45); }
   body[data-theme="night"] .d-board, body[data-theme="night"] .d-plant.r { display: block; }
   /* D. 파스텔 어린이 북카페 */
-  body[data-theme="pastel"] { --bg: #fdf0e4; --bw: #f6e2d0; --bw-op: .55; --case-r: 26px;
+  body[data-theme="pastel"] { --empty: #b08a74; --bg: #fdf0e4; --bw: #f6e2d0; --bw-op: .55; --case-r: 26px;
     --wood: #9dd2c4; --wood-dark: #74b9a8; --wood-light: #c6e9df; --in1: #fff4e8; --in2: #fff8ef; --in3: #fffaf4;
     --glow1: rgba(255,250,240,.8); --glow2: rgba(255,245,235,.4); --tint1: rgba(255,246,236,.55); --tint2: rgba(253,240,228,.35); --tint3: rgba(240,160,130,.12);
     --floor: repeating-linear-gradient(90deg, #f7c9b0 0 60px, #fbdcc9 60px 120px);

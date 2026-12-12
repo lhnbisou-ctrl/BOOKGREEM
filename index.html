@@ -387,7 +387,10 @@ function openBook(b) {
   $("dl").style.display = b.pdf ? "" : "none";
   const book = $("book3d"); book.innerHTML = ""; leaves = [];
   const pages = b.pages.slice();
-  if (pages.length % 2) pages.push(null);           // 짝수로 (마지막 뒷면은 빈 종이)
+  if (pages.length % 2) {                           // 짝수로 맞춤
+    if (b.back) pages.splice(pages.length - 1, 0, null);   // 뒤표지는 책을 덮었을 때 뒷면에 오게
+    else pages.push(null);
+  }
   const nLeaves = pages.length / 2;
   for (let i = 0; i < nLeaves; i++) {
     const leaf = document.createElement("div"); leaf.className = "leaf";

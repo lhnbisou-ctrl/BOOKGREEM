@@ -171,6 +171,24 @@
   }
   .arrow:disabled { opacity: .3; cursor: default; }
 
+  /* ---------- 관리자 ---------- */
+  .adminlink { display: inline-block; margin-top: 6px; font-size: 11px; color: inherit; opacity: .55; background: none; border: 0; cursor: pointer; font-family: inherit; }
+  .adminlink:hover { opacity: 1; text-decoration: underline; }
+  .adminbar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 70; display: none;
+              background: #3b2a1c; color: #fff3e2; border-radius: 999px; padding: 8px 10px 8px 16px; font-size: 13px;
+              box-shadow: 0 6px 18px rgba(0,0,0,.3); align-items: center; gap: 10px; }
+  body.admin .adminbar { display: flex; }
+  .adminbar button { border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer; font: inherit; }
+  .del { position: absolute; top: -10px; right: -10px; z-index: 5; width: 34px; height: 34px; border-radius: 50%;
+         border: 2px solid #fff; background: #c0392b; color: #fff; font-size: 15px; cursor: pointer; display: none; padding: 0; line-height: 0;
+         box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  body.admin .del { display: block; }
+  .ren { position: absolute; top: -10px; left: -10px; z-index: 5; width: 34px; height: 34px; border-radius: 50%;
+         border: 2px solid #fff; background: #e8743c; color: #fff; font-size: 15px; cursor: pointer; display: none; padding: 0; line-height: 0;
+         box-shadow: 0 3px 8px rgba(0,0,0,.35); }
+  body.admin .ren { display: block; }
+  .bookwrap { position: relative; }
+
   /* ---------- 비밀번호 ---------- */
   .modal {
     position: fixed; inset: 0; z-index: 80; display: none;
@@ -313,7 +331,20 @@
 </header>
 
 <main class="case" id="case"></main>
-<footer>펴낸 곳 · 북그림 BOOKGREEM<br>모든 그림책의 저작권은 어린이 작가에게 있습니다.</footer>
+<footer>펴낸 곳 · 북그림 BOOKGREEM<br>모든 그림책의 저작권은 어린이 작가에게 있습니다.<br><button class="adminlink" id="adminlink">관리</button></footer>
+<div class="adminbar" id="adminbar">🔐 관리자 모드 · 주황 버튼 이름 고치기 · 빨간 버튼 책 빼기 <button id="adminout">끝내기</button></div>
+<section class="modal" id="admodal">
+  <form class="card" id="adform">
+    <h2>관리자</h2>
+    <p>관리자 비밀번호를 넣으면 책장에서 책을 뺄 수 있어요.</p>
+    <input type="password" id="adpw" placeholder="관리자 비밀번호" autocomplete="off">
+    <div class="msg" id="admsg"></div>
+    <div class="row">
+      <button type="button" class="btn" id="adcancel">취소</button>
+      <button type="submit" class="btn orange" id="adok">들어가기</button>
+    </div>
+  </form>
+</section>
 
 <section class="viewer" id="viewer" aria-modal="true" role="dialog">
   <div class="vtop">
@@ -371,12 +402,18 @@ function drawShelves() {
     const part = books.slice(r * n, r * n + n);
     if (!books.length) shelf.innerHTML = '<div class="empty">아직 올라온 그림책이 없어요.</div>';
     for (const b of part) {
-      const wrap = document.createElement("div");
+      const wrap = document.createElement("div"); wrap.className = "bookwrap";
       const btn = document.createElement("button");
       btn.className = "book"; btn.title = b.title;
       btn.innerHTML = `<img src="${b.cover}" alt="${esc(b.title)} 표지" loading="lazy">`;
       btn.onclick = () => openBook(b);
       wrap.appendChild(btn);
+      const del = document.createElement("button"); del.className = "del"; del.title = "이 책 빼기"; del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+      del.onclick = () => removeBook(b);
+      wrap.appendChild(del);
+      const ren = document.createElement("button"); ren.className = "ren"; ren.title = "이름 고치기"; ren.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>';
+      ren.onclick = () => renameBook(b);
+      wrap.appendChild(ren);
       wrap.insertAdjacentHTML("beforeend", `<span class="label">${esc(b.title)}${b.author ? `<small>${esc(b.author)}</small>` : ""}</span>`);
       shelf.appendChild(wrap);
     }
@@ -524,6 +561,82 @@ $("pwform").onsubmit = async (e) => {
     $("pwmsg").textContent = err.message === "format" ? "파일을 읽을 수 없어요." : "비밀번호가 맞지 않아요.";
   } finally { ok.disabled = false; }
 };
+/* ---------- 관리자: 책 빼기 (GitHub 키는 관리자 비밀번호로 잠겨 있음) ---------- */
+let ADMIN = null;
+$("adminlink").onclick = () => { $("adpw").value = ""; $("admsg").textContent = ""; $("admodal").classList.add("open"); setTimeout(() => $("adpw").focus(), 50); };
+$("adcancel").onclick = () => $("admodal").classList.remove("open");
+$("adminout").onclick = () => { ADMIN = null; document.body.classList.remove("admin"); };
+$("adform").onsubmit = async (e) => {
+  e.preventDefault();
+  $("adok").disabled = true; $("admsg").style.color = "#7a6450"; $("admsg").textContent = "확인하는 중…";
+  try {
+    const r = await fetch("admin.bin?" + Date.now());
+    if (!r.ok) throw new Error("none");
+    const b = new Uint8Array(await r.arrayBuffer());
+    if (new TextDecoder().decode(b.slice(0, 4)) !== "BBA1") throw new Error("none");
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode($("adpw").value), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b.slice(4, 20), iterations: 600000, hash: "SHA-256" },
+                                              base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    ADMIN = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(20, 32) }, key, b.slice(32))));
+    $("admodal").classList.remove("open"); document.body.classList.add("admin");
+  } catch (err) {
+    $("admsg").style.color = "#c0392b";
+    $("admsg").textContent = err.message === "none" ? "관리자 비밀번호가 아직 정해지지 않았어요." : "비밀번호가 맞지 않아요.";
+  } finally { $("adok").disabled = false; }
+};
+async function gh(method, path, body) {
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(ADMIN.user)}/${encodeURIComponent(ADMIN.repo)}${path}`, {
+    method, headers: { Authorization: `Bearer ${ADMIN.token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
+    body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, j };
+}
+function b64utf8(str) { const bytes = new TextEncoder().encode(str); let bin = ""; bytes.forEach(x => bin += String.fromCharCode(x)); return btoa(bin); }
+function unb64utf8(b64) { const bin = atob(b64.replace(/\s/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+async function saveBooks(change, delPrefix, msg) {
+  /* books.json을 최신으로 받아 change(list)로 고치고, delPrefix 폴더는 지우고, 커밋 하나로 저장 */
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const br = ADMIN.branch || "main";
+    const ref = await gh("GET", `/git/ref/heads/${br}`); if (!ref.ok) throw new Error("키 확인 실패 " + ref.status);
+    const head = ref.j.object.sha;
+    const cm = await gh("GET", `/git/commits/${head}`);
+    const cur = await gh("GET", `/contents/books.json?ref=${br}`);
+    const list = change(JSON.parse(unb64utf8(cur.j.content)));
+    const blob = await gh("POST", "/git/blobs", { content: b64utf8(JSON.stringify(list, null, 1)), encoding: "base64" });
+    let items = [{ path: "books.json", mode: "100644", type: "blob", sha: blob.j.sha }];
+    if (delPrefix) {
+      const tr = await gh("GET", `/git/trees/${cm.j.tree.sha}?recursive=1`);
+      items = items.concat(tr.j.tree.filter(x => x.type === "blob" && x.path.startsWith(delPrefix)).map(x => ({ path: x.path, mode: "100644", type: "blob", sha: null })));
+    }
+    const nt = await gh("POST", "/git/trees", { base_tree: cm.j.tree.sha, tree: items }); if (!nt.ok) throw new Error("목록 실패 " + nt.status);
+    const nc = await gh("POST", "/git/commits", { message: msg, tree: nt.j.sha, parents: [head] });
+    const up = await gh("PATCH", `/git/refs/heads/${br}`, { sha: nc.j.sha });
+    if (up.ok) return list;
+  }
+  throw new Error("다른 저장과 겹쳤어요");
+}
+async function removeBook(b) {
+  if (!ADMIN || !confirm(`'${b.title}'${b.author ? ` (${b.author})` : ""} 책을 책장에서 뺄까요?\n되돌릴 수 없어요.`)) return;
+  document.body.style.cursor = "progress";
+  try {
+    books = await saveBooks(l => l.filter(x => x.id !== b.id), `books/${b.id}/`, `웹에서 책 빼기: ${b.title}`);
+    drawShelves(); alert("뺐어요. 1~2분 뒤 모든 사람에게 반영돼요.");
+  } catch (err) { alert("빼지 못했어요: " + err.message); }
+  finally { document.body.style.cursor = ""; }
+}
+async function renameBook(b) {
+  if (!ADMIN) return;
+  const t = prompt("책 제목", b.title); if (t === null || !t.trim()) return;
+  const a = prompt("작가 이름 (없으면 비워 두세요)", b.author || ""); if (a === null) return;
+  document.body.style.cursor = "progress";
+  try {
+    const when = new Date().toISOString();
+    books = await saveBooks(l => l.map(x => x.id === b.id ? { ...x, title: t.trim(), author: a.trim(), edited: when } : x), null, `웹에서 이름 고치기: ${t.trim()}`);
+    drawShelves(); alert("고쳤어요. 1~2분 뒤 모든 사람에게 반영돼요.");
+  } catch (err) { alert("고치지 못했어요: " + err.message); }
+  finally { document.body.style.cursor = ""; }
+}
+
 /* 뒤쪽 벽 책장 그림 (책등을 그려서 무늬로) */
 const THEME = new URLSearchParams(location.search).get("theme") || document.body.dataset.theme || "white";
 document.body.dataset.theme = THEME;

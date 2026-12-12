@@ -133,6 +133,18 @@
   .form select { padding: 9px 8px; font: inherit; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
   .form textarea { min-height: 76px; resize: vertical; font-size: 14px; }
   .note { font-size: 12px; color: var(--sub); }
+  /* ---------- 확인 체크 ---------- */
+  .confirm { border-top: 1px solid var(--line); padding: 12px 16px 4px; display: grid; gap: 8px; background: #fbf6ee; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.45; cursor: pointer; }
+  .chk input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); cursor: pointer; }
+  .chk b { display: block; }
+  .chk small { display: block; font-size: 11.5px; color: var(--sub); margin-top: 2px; }
+  .chk.final small.warn { color: #b03a2e; }
+  .chk.locked { cursor: default; } .chk.locked input { cursor: default; }
+  .chk .when { color: #3a8a5a; font-weight: 700; font-size: 12px; }
+  .finalbar { display: none; padding: 9px 12px; border-radius: 10px; background: #e7f4ec; color: #2d6e48; font-size: 13px; font-weight: 700; text-align: center; }
+  .card .st { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; }
+  .card .st.fin { color: #2d8a55; } .card .st.rev { color: #b8862f; }
   @media (max-width: 860px) {
     .view.open { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
     .panel { min-height: 0; }
@@ -193,6 +205,13 @@
   <aside class="panel">
     <div class="head"><b>수정 피드백</b><p>고칠 곳을 적어 주시면 반영해 드릴게요.</p></div>
     <div class="list" id="fblist"></div>
+    <div class="confirm" id="confirm">
+      <label class="chk" id="chk1"><input type="checkbox" id="cbRev">
+        <span><b>수정 피드백 완료</b><small>고칠 곳을 모두 남겼어요. 수정본을 받아 다시 확인할게요.</small><span class="when" id="whenRev"></span></span></label>
+      <label class="chk final" id="chk2"><input type="checkbox" id="cbFinal">
+        <span><b>최종 확인 완료</b><small class="warn">체크하면 이 시안 그대로 인쇄를 시작해요. 이후에는 내용을 고칠 수 없고, 최종 확인 뒤 발견된 오류는 다시 만들어 드릴 수 없어요.</small><span class="when" id="whenFinal"></span></span></label>
+      <div class="finalbar" id="finalbar">✅ 최종 확인이 끝났어요. 이 시안으로 인쇄를 진행합니다.</div>
+    </div>
     <form class="form" id="fbform">
       <div class="row">
         <select id="fbpage"></select>
@@ -307,7 +326,7 @@ function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;",
 /* ---------- 넘겨 보기 ---------- */
 async function openProof(p) {
   cur = p; flipped = 0;
-  $("vtitle").textContent = p.title + (p.author ? ` · ${p.author}` : "");
+  $("vtitle").textContent = p.title + (p.author ? ` · ${p.author}` : "") + ` · ${p.version || 1}차 시안`;
   $("view").classList.add("open"); document.body.style.overflow = "hidden";
   $("book3d").innerHTML = '<div style="color:#f3e8da;padding:40px">시안 여는 중…</div>';
   urls.forEach(URL.revokeObjectURL);
@@ -375,6 +394,12 @@ window.addEventListener("resize", () => { if (cur) sizeBook(); });
 
 /* ---------- 피드백 (구글 시트) ---------- */
 let FB = [];
+/* 확인 체크는 시안 차수(1차·2차…)마다 따로: 수정본을 올리면 다시 체크할 수 있음 */
+const verOf = (pid) => (ROOM.proofs.find(x => x.id === pid) || {}).version || 1;
+const REV = (pid) => `[수정 완료 ${verOf(pid)}차]`, FIN = (pid) => `[최종 확인 ${verOf(pid)}차]`;
+const isStatus = (f) => String(f.page).startsWith("[");
+const statusOf = (pid) => ({ rev: FB.find(f => f.proof === pid && f.page === REV(pid)), fin: FB.find(f => f.proof === pid && f.page === FIN(pid)) });
+const whenText = (f) => `✔ ${f.name || "이름 없음"} · ${new Date(f.t).toLocaleDateString("ko-KR")}`;
 async function loadFeedback() {
   if (!ROOM.api) return;
   try {
@@ -383,21 +408,69 @@ async function loadFeedback() {
   } catch (e) { FB = []; }
   document.querySelectorAll(".cnt").forEach(el => {
     const p = ROOM.proofs.find(x => x.id === el.dataset.id);
-    const n = FB.filter(f => f.proof === p.id).length;
-    el.textContent = n ? `💬 피드백 ${n}개` : "";
+    const n = FB.filter(f => f.proof === p.id && !isStatus(f)).length;
+    const st = statusOf(p.id);
+    el.innerHTML = (n ? `💬 피드백 ${n}개` : "") +
+      (st.fin ? '<span class="st fin">✅ 최종 확인 완료</span>' : st.rev ? '<span class="st rev">✏ 수정 피드백 완료</span>' : "");
   });
   if (cur) drawFeedback();
 }
 function drawFeedback() {
   const list = $("fblist");
-  if (!ROOM.api) { list.innerHTML = '<div class="empty">피드백 받기가 아직 준비되지 않았어요.</div>'; $("fbsend").disabled = true; return; }
-  const mine = FB.filter(f => f.proof === cur.id);
+  if (!ROOM.api) { list.innerHTML = '<div class="empty">피드백 받기가 아직 준비되지 않았어요.</div>'; $("fbsend").disabled = true;
+                   $("cbRev").disabled = $("cbFinal").disabled = true; return; }
+  const mine = FB.filter(f => f.proof === cur.id && !isStatus(f));
+  drawStatus();
   list.innerHTML = mine.length ? mine.map(f => `<div class="fb ${f.done ? "done" : ""}">
       <div class="meta"><span><span class="pg" data-pg="${esc(f.page)}">${esc(f.page)}</span> · ${esc(f.name || "이름 없음")}</span>
       <span>${f.done ? '<span class="ok">✔ 반영</span>' : new Date(f.t).toLocaleDateString("ko-KR")}</span></div>${esc(f.text).replace(/\n/g, "<br>")}</div>`).join("")
     : '<div class="empty">아직 남긴 피드백이 없어요.</div>';
   list.querySelectorAll(".pg").forEach(el => el.onclick = () => goPage(el.dataset.pg));
 }
+function drawStatus() {
+  const st = statusOf(cur.id), fin = !!st.fin;
+  $("cbRev").checked = !!st.rev || fin; $("cbFinal").checked = fin;
+  $("cbRev").disabled = !!st.rev || fin; $("cbFinal").disabled = fin;
+  $("chk1").classList.toggle("locked", $("cbRev").disabled); $("chk2").classList.toggle("locked", fin);
+  $("whenRev").textContent = st.rev ? whenText(st.rev) : ""; $("whenFinal").textContent = fin ? whenText(st.fin) : "";
+  $("finalbar").style.display = fin ? "block" : "none";
+  $("fbform").style.display = fin ? "none" : "";           // 최종 확인 뒤에는 피드백을 더 남길 수 없음
+}
+async function postStatus(page, text) {
+  await fetch(ROOM.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ room: SLUG, key: ROOM.key, roomName: ROOM.name, proof: cur.id, proofTitle: cur.title,
+                           page, name: $("fbname").value.trim(), text }) });
+  await loadFeedback();
+}
+function needName() {
+  if ($("fbname").value.trim()) return true;
+  alert("아래 이름 칸에 이름(예: 담임 김○○)을 먼저 적어 주세요.");
+  $("fbname").focus(); return false;
+}
+$("cbRev").onchange = async (e) => {
+  e.target.checked = false;
+  if (!needName()) return;
+  if (!confirm(`'${cur.title}' 시안의 수정 피드백을 모두 남기셨나요?\n\n완료로 알려 드리면 수정본을 만들어 다시 올려 드릴게요.`)) return;
+  localStorage.setItem("bb_name", $("fbname").value.trim());
+  e.target.disabled = true;
+  try { await postStatus(REV(cur.id), "수정 피드백 완료 — 수정본 요청"); }
+  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); e.target.disabled = false; }
+};
+$("cbFinal").onchange = async (e) => {
+  e.target.checked = false;
+  if (!needName()) return;
+  const open = FB.filter(f => f.proof === cur.id && !isStatus(f) && !f.done).length;
+  if (!confirm(`'${cur.title}' 최종 확인\n\n` +
+               (open ? `⚠ 아직 반영 표시가 안 된 피드백이 ${open}개 있어요.\n\n` : "") +
+               `• 체크하면 지금 보이는 시안 그대로 인쇄를 시작합니다.\n` +
+               `• 이후에는 글자·그림을 고칠 수 없습니다.\n` +
+               `• 최종 확인 뒤 발견된 오류는 다시 만들어 드릴 수 없습니다.\n\n` +
+               `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
+  localStorage.setItem("bb_name", $("fbname").value.trim());
+  e.target.disabled = true;
+  try { await postStatus(FIN(cur.id), "최종 확인 완료 — 인쇄 진행 동의 (이후 수정·재제작 불가 안내 확인)"); }
+  catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); e.target.disabled = false; }
+};
 $("fbname").value = localStorage.getItem("bb_name") || "";
 $("fbform").onsubmit = async (e) => {
   e.preventDefault();

@@ -226,7 +226,6 @@
     <form class="form" id="fbform">
       <div class="row">
         <select id="fbpage"></select>
-        <input id="fbname" placeholder="이름 (예: 담임 김○○)" maxlength="30">
       </div>
       <textarea id="fbtext" placeholder="예) 3쪽 '했어요' → '했답니다'로 바꿔 주세요. 그림 속 강아지 색을 갈색으로." maxlength="1000"></textarea>
       <div class="row" style="justify-content:space-between;align-items:center">
@@ -417,7 +416,7 @@ function lastState(pid, tag) {            /* 시트 순서대로: 체크 → 취
   return st;
 }
 const statusOf = (pid) => ({ rev: lastState(pid, REV(pid)), fin: lastState(pid, FIN(pid)) });
-const whenText = (f) => `✔ ${f.name || "이름 없음"} · ${new Date(f.t).toLocaleDateString("ko-KR")}`;
+const whenText = (f) => `✔ ${f.name ? f.name + " · " : ""}${new Date(f.t).toLocaleDateString("ko-KR")}`;
 async function loadFeedback() {
   if (!ROOM.api) return;
   try {
@@ -440,7 +439,7 @@ function drawFeedback() {
   const mine = FB.filter(f => f.proof === cur.id && !isStatus(f));
   drawStatus();
   list.innerHTML = mine.length ? mine.map(f => `<div class="fb ${f.done ? "done" : ""}">
-      <div class="meta"><span><span class="pg" data-pg="${esc(f.page)}">${esc(f.page)}</span> · ${esc(f.name || "이름 없음")}</span>
+      <div class="meta"><span><span class="pg" data-pg="${esc(f.page)}">${esc(f.page)}</span>${f.name ? " · " + esc(f.name) : ""}</span>
       <span>${f.done ? '<span class="ok">✔ 반영</span>' : new Date(f.t).toLocaleDateString("ko-KR")}</span></div>${esc(f.text).replace(/\n/g, "<br>")}</div>`).join("")
     : '<div class="empty">아직 남긴 피드백이 없어요.</div>';
   list.querySelectorAll(".pg").forEach(el => el.onclick = () => goPage(el.dataset.pg));
@@ -472,7 +471,6 @@ function drawStatus() {
                    : no ? `✔ 전시하지 않기로 하셨어요. (${whenText(no).slice(2)})` : "";
 }
 async function answerShow(ok) {
-  if (!needName()) return;
   if (!confirm(ok ? "완성된 그림책을 '그림책 책장'에 전시하는 데 동의하시나요?" : "책장에 전시하지 않을까요?")) return;
   $("cnYes").disabled = $("cnNo").disabled = true;
   try { await postStatus(ok ? OKSHOW(cur.id) : NOSHOW(cur.id), ok ? "그림책 책장 전시 동의" : "그림책 책장 전시 안 함"); }
@@ -484,22 +482,15 @@ $("cnNo").onclick = () => answerShow(false);
 async function postStatus(page, text) {
   await fetch(ROOM.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify({ room: SLUG, key: ROOM.key, roomName: ROOM.name, proof: cur.id, proofTitle: cur.title,
-                           page, name: $("fbname").value.trim(), text }) });
+                           page, name: "", text }) });
   await loadFeedback();
-}
-function needName() {
-  if ($("fbname").value.trim()) return true;
-  alert("아래 이름 칸에 이름(예: 담임 김○○)을 먼저 적어 주세요.");
-  $("fbname").focus(); return false;
 }
 $("cbRev").onchange = async (e) => {
   const on = !!statusOf(cur.id).rev;
   e.target.checked = on;
-  if (!needName()) return;
   if (on) {
     if (!confirm(`'${cur.title}' 시안의 '수정 피드백 완료'를 취소할까요?\n\n피드백을 더 남기신 뒤 다시 체크해 주세요.`)) return;
   } else if (!confirm(`'${cur.title}' 시안의 수정 피드백을 모두 남기셨나요?\n\n완료로 알려 주시면 수정본을 만들어 다시 올려 드릴게요.`)) return;
-  localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;
   try { await postStatus(on ? CANCEL(REV(cur.id)) : REV(cur.id), on ? "수정 피드백 완료 취소" : "수정 피드백 완료 — 수정본 요청"); }
   catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); }
@@ -508,7 +499,6 @@ $("cbRev").onchange = async (e) => {
 $("cbFinal").onchange = async (e) => {
   const on = !!statusOf(cur.id).fin;
   e.target.checked = on;
-  if (!needName()) return;
   if (on) {
     if (!confirm(`'${cur.title}' 최종 확인을 취소할까요?\n\n` +
                  `• 이미 인쇄가 시작되었을 수 있으니, 취소하신 뒤 북그림에 꼭 연락 부탁드립니다.\n` +
@@ -522,24 +512,21 @@ $("cbFinal").onchange = async (e) => {
                  `• 확인하신 시안의 오류로 인한 재제작은 어렵습니다.\n\n` +
                  `모두 확인하셨으면 '확인'을 눌러 주세요.`)) return;
   }
-  localStorage.setItem("bb_name", $("fbname").value.trim());
   e.target.disabled = true;
   try { await postStatus(on ? CANCEL(FIN(cur.id)) : FIN(cur.id),
                          on ? "최종 확인 취소 — 인쇄 보류 요청" : "최종 확인 완료 — 인쇄 진행 동의 (이후 수정·재제작 불가 안내 확인)"); }
   catch (err) { alert("보내지 못했어요. 잠시 뒤 다시 해 주세요."); }
   finally { drawStatus(); }
 };
-$("fbname").value = localStorage.getItem("bb_name") || "";
 $("fbform").onsubmit = async (e) => {
   e.preventDefault();
   const text = $("fbtext").value.trim();
   if (!text) { $("fbmsg").textContent = "내용을 적어 주세요."; return; }
   $("fbsend").disabled = true; $("fbmsg").textContent = "보내는 중…";
-  localStorage.setItem("bb_name", $("fbname").value.trim());
   try {
     await fetch(ROOM.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ room: SLUG, key: ROOM.key, roomName: ROOM.name, proof: cur.id, proofTitle: cur.title,
-                             page: $("fbpage").value, name: $("fbname").value.trim(), text }) });
+                             page: $("fbpage").value, name: "", text }) });
     $("fbtext").value = ""; $("fbmsg").textContent = "남겼어요. 고마워요!";
     await loadFeedback();
   } catch (err) { $("fbmsg").textContent = "보내지 못했어요. 잠시 뒤 다시 해 주세요."; }

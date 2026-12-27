@@ -151,8 +151,13 @@
   .card .st { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 700; }
   .card .st.fin { color: #2d8a55; } .card .st.rev { color: #b8862f; }
   @media (max-width: 860px) {
-    .view.open { grid-template-columns: 1fr; grid-template-rows: 58vh 1fr; }
-    .panel { min-height: 0; }
+    .view.open { grid-template-columns: 1fr; grid-template-rows: 50% 50%; }
+    /* 휴대폰: 의견 칸 → 확인 체크 → 남긴 피드백 순서 (의견 칸이 바로 보이게) */
+    .panel .head { order: 0; padding: 10px 16px 6px; } .panel .head p { display: none; }
+    .form { order: 1; border-top: 0; padding: 10px 16px 12px; }
+    .form textarea { min-height: 64px; font-size: 16px; }
+    .confirm { order: 2; }
+    .list { order: 3; flex: none; overflow: visible; }
   }
 </style>
 </head>
